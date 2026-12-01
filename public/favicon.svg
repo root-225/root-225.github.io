@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#070A10"/><path d="M8 10l6 6-6 6" fill="none" stroke="#2BE4F0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 23h8" stroke="#FF8A1F" stroke-width="3" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -1 108 108">
+  <style>
+    .g { stroke: #fff; stroke-width: 6; stroke-linecap: square; fill: none; }
+    .r { animation: p 2.4s ease-in-out infinite; transform-origin: 50px 53px; }
+    @keyframes p { 50% { opacity: .55; } }
+  </style>
+  <circle cx="50" cy="53" r="52" fill="#05070c"/>
+  <circle class="r" cx="50" cy="53" r="49" fill="none" stroke="#2be4f0" stroke-width="3"/>
+  <g class="g">
+    <path d="M20 18V70M80 18V70M20 18L50 83L80 18M20 70L50 29L80 70M20 89H80"/>
+  </g>
+</svg>
