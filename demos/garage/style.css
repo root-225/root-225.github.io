@@ -304,3 +304,11 @@ body.promo #loader { transition: none; }
 }
 
 h2, .mega { text-shadow: 0 2px 28px rgba(0, 0, 0, 0.7); }
+
+/* ---------- film ---------- */
+.film { background: #050505; }
+.film::after { background: linear-gradient(180deg, rgba(12,12,13,.75), transparent 30%, transparent 45%, rgba(12,12,13,.9)); }
+.film-copy { left: var(--gut); right: var(--gut); bottom: 12vh; max-width: calc(900rem / 16); color: var(--ink); }
+.film-kicker { font-family: var(--f-mono); font-size: calc(13rem / 16); letter-spacing: 0.16em; color: var(--orange); opacity: 1; margin: 0 0 calc(18rem / 16); }
+.film-copy h2 { margin: 0; }
+.film-kicker { text-shadow: 0 1px 12px #000, 0 0 3px #000; color: var(--orange-2); }

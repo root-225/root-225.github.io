@@ -81,6 +81,49 @@ function processHDR(tex, clampV, azSun) {
   return new THREE.Color(r / n, g / n, b / n)
 }
 
+
+// Arbres Poly Haven (GLB meshopt) : attributs quantifiés -> flottants (fusion / instanciation), feuillage en alpha-test.
+const treeMats = []
+function prepTree(root) {
+  if (!root) return null
+  root.traverse((o) => {
+    if (!o.isMesh) return
+    const g = o.geometry
+    for (const n of Object.keys(g.attributes)) {
+      const a = g.attributes[n]
+      if (a.isInterleavedBufferAttribute || a.array instanceof Float32Array) continue
+      const f = new Float32Array(a.count * a.itemSize)
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a.getComponent(i, k)
+      g.setAttribute(n, new THREE.BufferAttribute(f, a.itemSize))
+    }
+    const m = o.material
+    if (m.map && /leaves/i.test(m.name || '')) { m.alphaTest = 0.45; m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide }
+    else if (/branch/i.test(m.name || '')) { m.side = THREE.DoubleSide }
+    m.envMapIntensity = 0.9
+    m.userData.base = new THREE.Color(...(/leaves/i.test(m.name || '') ? [1.7, 1.9, 1.15] : [1.25, 1.2, 1.1]))
+    m.color.copy(m.userData.base)
+    if (!treeMats.includes(m)) treeMats.push(m)
+  })
+  return root
+}
+// Instancie un modèle d'arbre normalisé à 1 de haut : matrices = [x, y, z, rotY, hauteur, ...]
+function instanceTree(model, list, parent) {
+  model.updateMatrixWorld(true)
+  const bb = new THREE.Box3().setFromObject(model)
+  const h = bb.max.y - bb.min.y
+  const norm = new THREE.Matrix4().makeScale(1 / h, 1 / h, 1 / h).multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2))
+  const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3()
+  const mats = list.map(([x, y, z, ry, hh]) => mat.clone().compose(p.set(x, y, z), q.setFromEuler(e.set(0, ry, 0)), sc.set(hh, hh, hh)))
+  model.traverse((o) => {
+    if (!o.isMesh) return
+    const g = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(norm, o.matrixWorld))
+    const im = new THREE.InstancedMesh(g, o.material, mats.length)
+    mats.forEach((m4, i) => im.setMatrixAt(i, m4))
+    im.frustumCulled = false
+    parent.add(im)
+  })
+}
+
 export async function createWorld({ renderer, scene, manager, quality }) {
   const kit = makeKit({ A, manager, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) })
   const { M } = kit
@@ -99,9 +142,9 @@ export async function createWorld({ renderer, scene, manager, quality }) {
   }
   const [hdrs, models] = await Promise.all([
     Promise.all(KEYS.map((k) => hdrLoader.loadAsync(`${A}hdr/${k.hdr}.hdr`))),
-    Promise.all(['modern_arm_chair_01', 'coffee_table_round_01', 'potted_plant_02', 'ceramic_vase_01', 'outdoor_table_chair_set_01', 'dining_chair_02', 'mid_century_lounge_chair', 'fern_02'].map(loadModel)),
+    Promise.all(['modern_arm_chair_01', 'coffee_table_round_01', 'potted_plant_02', 'ceramic_vase_01', 'outdoor_table_chair_set_01', 'dining_chair_02', 'mid_century_lounge_chair', 'fern_02', 'tree_a', 'tree_b'].map(loadModel)),
   ])
-  const L = { armchair: models[0], coffee: models[1], plant: models[2], vase: models[3], outdoor: models[4], chairD: models[5], lounge: models[6], fern: models[7], tree: null }
+  const L = { armchair: models[0], coffee: models[1], plant: models[2], vase: models[3], outdoor: models[4], chairD: models[5], lounge: models[6], fern: models[7], tree: models[8], tree2: models[9] }
   // ---------- Environnements ----------
   const pmrem = new THREE.PMREMGenerator(renderer)
   const envs = []
@@ -175,58 +218,36 @@ export async function createWorld({ renderer, scene, manager, quality }) {
   ground.receiveShadow = true
   scene.add(ground)
 
-  // ---------- Lisière d'arbres au loin ----------
-  const treeline = (() => {
+  // ---------- Lisière d'arbres (vrais arbres Poly Haven instanciés) ----------
+  const treeline = new THREE.Group()
+  treeline.name = 'treeline'
+  scene.add(treeline)
+  prepTree(L.tree)
+  prepTree(L.tree2)
+  if (L.tree && L.tree2) {
     const rnd = mulberry32(99)
-    const parts = []
-    for (let i = 0; i < 3; i++) {
-      const s = new THREE.IcosahedronGeometry(1, 2)
-      const p = s.attributes.position
-      for (let v = 0; v < p.count; v++) {
-        const x = p.getX(v), y = p.getY(v), z = p.getZ(v)
-        const f = 1 + 0.17 * Math.sin(x * 3.1 + i * 1.7) * Math.cos(y * 4.3 + i * 2.3) + 0.1 * Math.sin(z * 9 + x * 7 + i) + 0.05 * Math.sin(y * 17 + z * 13)
-        p.setXYZ(v, x * f, y * f * 0.8, z * f)
+    const near = [[-34, 86, 26], [36, 92, 30], [0, 124, 28]]
+    const far = quality.far > 30 ? 62 : 30
+    const mid = quality.far > 30 ? 26 : 12
+    const lists = [[], []]
+    const put = (n, r0, r1, hMin, hMax) => {
+      for (let t = 0, c = 0; t < n * 14 && c < n; t++) {
+        const a = rnd() * Math.PI * 2
+        const r = r0 + Math.pow(rnd(), 0.75) * (r1 - r0)
+        const x = Math.cos(a) * r, z = Math.sin(a) * r
+        if (Math.abs(z - 36) < 16 && Math.abs(x) < 280) continue // la route et ses abords
+        if (x > -80 && x < 80 && z > 40 && z < 190) continue // domaine
+        if (near.some(([nx, nz, nr]) => (x - nx) ** 2 + (z - nz) ** 2 < nr * nr)) continue
+        const h = hMin + rnd() * (hMax - hMin) + (r - r0) * 0.012
+        lists[c & 1].push([x, hillAt(x, -z) - 0.4, z, rnd() * 6.28, h])
+        c++
       }
-      const sc = i === 2 ? 0.55 : 0.8 + rnd() * 0.3
-      s.scale(sc, sc * 0.9, sc)
-      s.translate((rnd() - 0.5) * 1.4, 0.45 + i * 0.4 + rnd() * 0.4, (rnd() - 0.5) * 1.4)
-      s.deleteAttribute('uv')
-      s.deleteAttribute('normal')
-      parts.push(mergeVertices(s, 1e-3))
     }
-    const crown = mergeGeometries(parts)
-    crown.computeVertexNormals()
-    // dégradé vertical : base sombre, cime plus claire
-    const cp = crown.attributes.position
-    const cc = new Float32Array(cp.count * 3)
-    for (let v = 0; v < cp.count; v++) {
-      const t = Math.min(1, Math.max(0, (cp.getY(v) + 0.2) / 2.4))
-      const k = 0.45 + 0.75 * t
-      cc[v * 3] = k; cc[v * 3 + 1] = k; cc[v * 3 + 2] = k * 0.9
-    }
-    crown.setAttribute('color', new THREE.BufferAttribute(cc, 3))
-    const count = quality.far > 30 ? 260 : 150
-    const im = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1 }), count)
-    const col = new THREE.Color()
-    let n = 0
-    for (let t = 0; t < count * 6 && n < count; t++) {
-      const a = rnd() * Math.PI * 2
-      const r = 190 + Math.pow(rnd(), 0.75) * 290
-      const x = Math.cos(a) * r, z = Math.sin(a) * r
-      if (Math.abs(z - 36) < 16 && Math.abs(x) < 280) continue // la route et ses abords
-      if (x > -80 && x < 80 && z > 40 && z < 190) continue // domaine
-      const sc = 5 + rnd() * 5 + (r - 190) * 0.02
-      const y = hillAt(x, -z) - 1.2
-      im.setMatrixAt(n, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * 6.28, 0)), new THREE.Vector3(sc, sc * (0.9 + rnd() * 0.5), sc)))
-      col.setHSL(0.25 + rnd() * 0.07, 0.32 + rnd() * 0.2, 0.15 + rnd() * 0.1)
-      im.setColorAt(n, col)
-      n++
-    }
-    im.count = n
-    im.frustumCulled = false
-    scene.add(im)
-    return im
-  })()
+    put(mid, 62, 190, 8, 12.5)
+    put(far, 190, 470, 11, 17)
+    instanceTree(L.tree, lists[0], treeline)
+    instanceTree(L.tree2, lists[1], treeline)
+  }
 
   // ---------- Lumière ----------
   renderer.shadowMap.autoUpdate = false
@@ -389,7 +410,7 @@ export async function createWorld({ renderer, scene, manager, quality }) {
     const nightF = smooth(0.4, 1, t)
     hemi.intensity = 0.26 * nightF
     stars.material.opacity = smooth(0.62, 1, t)
-    treeline.material.color.setScalar(lerp(1, 0.55, nightF))
+    for (const m of treeMats) m.color.copy(m.userData.base).multiplyScalar(lerp(1, 0.55, nightF))
     state.exposure = lerp(a.exposure, b.exposure, f)
     state.bloom = lerp(a.bloom, b.bloom, f)
 

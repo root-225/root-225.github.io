@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SERVICES, PARTS, REVIEWS, fmtPrice } from './data.js'
 import { buildWheel } from './wheel.js'
 import { buildWorld } from './props.js'
+import { mountFilm } from '../_shared/film.js'
 import { patchScan, scanUniforms, createComposer } from './fx.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -258,6 +259,11 @@ async function init({ wheel, stage, world }) {
     )
   }
   applyPower(0)
+
+  /* ---- film (AI cinematic) : pause WebGL while it covers the viewport */
+  let filmCover = false
+  const filmEl = document.getElementById('film')
+  mountFilm(filmEl, { gsap, ScrollTrigger, onCover: (v) => (filmCover = v) })
 
   /* ---- section/shot management */
   const sectionsOrder = ['hero', 'services', 'diagnostic', 'explode', 'avis', 'rdv', 'contact']
@@ -747,7 +753,9 @@ async function init({ wheel, stage, world }) {
 
     // render
     if (!firstFrame) mark('pre-render p=' + renderer.info.programs.length)
-    if (composerBits) {
+    if (filmCover && firstFrame && !CAPTURE) {
+      // film fully covers the canvas: skip the GPU work
+    } else if (composerBits) {
       composerBits.grade.uniforms.uTime.value = t
       composerBits.composer.render(dt)
     } else renderer.render(scene, camera)
@@ -870,6 +878,7 @@ async function init({ wheel, stage, world }) {
     const q = (time, fn) => tl.add(fn, time)
     document.body.classList.add('ready')
     const H = innerHeight
+    const yF = sectionY('film')
     const yS = sectionY('services')
     const yD = sectionY('diagnostic')
     const yE = sectionY('explode')
@@ -878,7 +887,15 @@ async function init({ wheel, stage, world }) {
     const yR = sectionY('rdv')
     let time = t0 + 0.6
     // hero -> services
-    tl.add(scrollProxy(0, yS, 1.1), time)
+    // hero -> film (reveal fast, then ~3.5 s fully revealed)
+    tl.add(scrollProxy(0, yF, 1.0), time)
+    time += 1.0
+    tl.add(scrollProxy(yF, yF + H * 0.75, 1.2, 'none'), time)
+    time += 1.2
+    tl.add(scrollProxy(yF + H * 0.75, yF + H * 1.4, 3.6, 'none'), time)
+    time += 3.6
+    tl.add(scrollProxy(yF + H * 1.4, yS, 0.6), time)
+    time += 0.5
     q(time + 1.0, () => selectService('carrosserie'))
     q(time + 2.2, () => selectService('freinage'))
     q(time + 0.5, () => selectService('vidange'))
@@ -916,7 +933,7 @@ async function init({ wheel, stage, world }) {
     gsap.to(o, { n: text.length, duration: 0.5, ease: 'none', onUpdate: () => (el.value = text.slice(0, Math.round(o.n))) })
   }
   // estimate duration immediately so it is available before the tour is built
-  window.__tourDuration = PROMO ? 28 : 0
+  window.__tourDuration = PROMO ? 35 : 0
 
   // debug / test hooks
   window.__garage = {

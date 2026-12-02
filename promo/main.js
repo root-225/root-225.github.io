@@ -8,7 +8,7 @@ import './style.css'
 // ?clip=/promo/clips/x.mp4&kicker=..&title=..&badge=..&caps=a|b|c&cta=..&sub=..
 const q = new URLSearchParams(location.search)
 const $ = (id) => document.getElementById(id)
-const HOOK = 2.8
+const HOOK = q.has('hookbg') ? 4.2 : 2.8 // longer hook when an AI cinematic plays behind it
 const OUTRO = 3.6
 
 $('kicker').textContent = q.get('kicker') ?? ''
@@ -26,7 +26,10 @@ caps.forEach((c) => {
 
 const clip = $('clip')
 const bg = $('bg')
-clip.src = bg.src = q.get('clip')
+clip.src = q.get('clip')
+// Optional AI-generated cinematic background for the hook (sharp, not blurred).
+bg.src = q.get('hookbg') ?? q.get('clip')
+if (q.has('hookbg')) bg.classList.add('ai')
 
 clip.addEventListener('loadedmetadata', () => {
   const dur = clip.duration
@@ -49,7 +52,7 @@ if (REC) {
   window.__onFrame = async (now) => {
     if (t0 === null) return
     const t = now - t0
-    await Promise.all([seek(clip, t - HOOK + 0.2), seek(bg, 1.5 + t * 0.5)])
+    await Promise.all([seek(clip, t - HOOK + 0.2), seek(bg, q.has('hookbg') ? t : 1.5 + t * 0.5)])
   }
 }
 

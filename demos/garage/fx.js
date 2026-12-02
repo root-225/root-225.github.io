@@ -18,8 +18,9 @@ export function lightCone({ height = 4, angle = 0.5, color = 0xffe2b8, intensity
     side: THREE.DoubleSide,
     uniforms: { uColor: { value: new THREE.Color(color) }, uI: { value: intensity }, uH: { value: height }, uTime: { value: 0 } },
     vertexShader: /* glsl */ `
-      varying vec3 vN; varying vec3 vV; varying float vY;
+      varying vec3 vN; varying vec3 vV; varying float vY; varying float vAng;
       void main(){
+        vAng = atan(position.z, position.x);
         vec4 wp = modelMatrix * vec4(position,1.0);
         vN = normalize(mat3(modelMatrix) * normal);
         vV = normalize(cameraPosition - wp.xyz);
@@ -28,14 +29,15 @@ export function lightCone({ height = 4, angle = 0.5, color = 0xffe2b8, intensity
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uColor; uniform float uI; uniform float uH; uniform float uTime;
-      varying vec3 vN; varying vec3 vV; varying float vY;
+      varying vec3 vN; varying vec3 vV; varying float vY; varying float vAng;
       void main(){
         float f = abs(dot(normalize(vN), normalize(vV)));
         float edge = pow(f, 1.6);
         float along = clamp(-vY / uH, 0.0, 1.0);
         float fade = (1.0 - along) * smoothstep(0.0, 0.06, along);
         float flick = 0.94 + 0.06 * sin(uTime * 1.3 + along * 5.0);
-        float a = edge * fade * fade * uI * flick;
+        float haze = 0.82 + 0.18 * sin(vAng * 9.0 + uTime * 0.15 + along * 3.0) * sin(vAng * 4.0 - uTime * 0.09);
+        float a = edge * fade * (0.35 + 0.65 * fade) * uI * flick * haze * 1.15;
         gl_FragColor = vec4(uColor * a, a);
       }`,
   })
@@ -86,6 +88,63 @@ export function dust(count = 420, box = new THREE.Vector3(9, 5, 9)) {
   })
   const pts = new THREE.Points(g, mat)
   pts.frustumCulled = false
+  return pts
+}
+
+// ---- dust motes drifting inside the lamp beams ---------------------------------
+export function beamDust(beams, perBeam = 90) {
+  const n = beams.length * perBeam
+  const pos = new Float32Array(n * 3)
+  const seed = new Float32Array(n)
+  const beam = new Float32Array(n * 3) // radiusAtFloor, height, lamp phase
+  let k = 0
+  for (const b of beams) {
+    for (let i = 0; i < perBeam; i++, k++) {
+      pos[k * 3] = b.x
+      pos[k * 3 + 1] = b.y
+      pos[k * 3 + 2] = b.z
+      seed[k] = Math.random() * 100
+      beam[k * 3] = b.r
+      beam[k * 3 + 1] = b.h
+      beam[k * 3 + 2] = b.k
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1))
+  g.setAttribute('aBeam', new THREE.BufferAttribute(beam, 3))
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPx: { value: 1 }, uI: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aSeed; attribute vec3 aBeam; uniform float uTime; uniform float uPx; uniform float uI; varying float vA;
+      void main(){
+        float u = fract(aSeed * 0.137 + uTime * (0.012 + 0.014 * fract(aSeed * 3.7)));
+        float along = clamp(u, 0.02, 0.98);
+        float ang = aSeed * 6.2831 + uTime * 0.05 * (fract(aSeed * 5.3) - 0.5);
+        float rr = aBeam.x * along * sqrt(fract(aSeed * 7.31)) * 0.92;
+        vec3 p = position + vec3(cos(ang) * rr, -along * aBeam.y, sin(ang) * rr);
+        p.x += sin(uTime * 0.3 + aSeed) * 0.05;
+        p.z += cos(uTime * 0.27 + aSeed * 1.3) * 0.05;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (2.2 + fract(aSeed * 9.1) * 3.0) * uPx * (3.0 / -mv.z);
+        float tw = 0.65 + 0.35 * sin(uTime * 1.7 + aSeed * 11.0);
+        vA = smoothstep(0.0, 0.12, along) * smoothstep(1.0, 0.7, along) * tw * uI;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vA;
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.0, d) * vA * 0.8;
+        gl_FragColor = vec4(vec3(1.0, 0.85, 0.62) * a, a);
+      }`,
+  })
+  const pts = new THREE.Points(g, mat)
+  pts.frustumCulled = false
+  pts.renderOrder = 6
   return pts
 }
 

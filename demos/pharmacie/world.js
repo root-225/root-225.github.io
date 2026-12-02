@@ -1,6 +1,7 @@
 // Monde 3D : studio clair, capsule héros, essaim, carrousel produits, hélice, croix de garde
 import * as THREE from 'three'
 import { PRODUCTS } from './data.js'
+import { createContactShadows } from './contact.js'
 import { M, buildProduct, capsulePair, tabletGeo, crossShape } from './builders.js'
 
 export const POS = {
@@ -524,7 +525,21 @@ export function createWorld({ scene, renderer, textures, isMobile, reduced, leve
   })
   let gardeShown = true
 
+  /* ---------- Ombres de contact sous les objets flottants (héros) ---------- */
+  const contact = createContactShadows({
+    renderer, scene, root,
+    casters: [tilt, ...floaters.map((f) => f.g)],
+    center: new THREE.Vector3(-0.5, 0, -0.25), width: 14, depth: 12, height: 5,
+    res: level >= 3 ? 192 : 128, darkness: 0.62,
+  })
+  function updateContact(s) {
+    const on = (s.level ?? 3) >= 1 && !s.paused && (s.fHide || 0) < 0.97 && !(s.hideContact)
+    contact.plane.visible = on
+    if (on) contact.update(s.level >= 3 ? 2 : 3)
+  }
+
   return {
+    updateContact,
     root, items, ring, heroCap: tilt, update, followKey, setPointerRay, pickRoot: ring,
     setOpen: (v) => (isOpen = v),
     itemWorld: (i, out) => {

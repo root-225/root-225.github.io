@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
-import { lightCone, dust } from './fx.js'
+import { lightCone, dust, beamDust } from './fx.js'
 import { ringsMap, grainMap, flakeNormal, dialTex, floorMarkingsTex, signTex, canvasTex } from './textures.js'
 
 const A = '/demos-assets/garage/'
@@ -424,6 +424,15 @@ export async function buildWorld({ scene, renderer, manager, quality = 1, tyreGe
   const particles = dust(mobile ? 220 : 480)
   world.add(particles)
   scene.fog = new THREE.FogExp2(0x0b0a09, 0.038)
+  // dust motes suspended inside the lamp beams
+  const beamPts = beamDust(
+    lamps.filter((l) => l.cone.parent).map((l, i) => {
+      const h = l.spot.position.y
+      return { x: l.spot.position.x, y: h, z: l.spot.position.z, h, r: Math.tan(l.key ? 0.52 : 0.62) * h, k: i }
+    }),
+    mobile ? 40 : 90,
+  )
+  world.add(beamPts)
 
   // monitor drawing
   let mt = 0
@@ -509,6 +518,8 @@ export async function buildWorld({ scene, renderer, manager, quality = 1, tyreGe
     }
     for (const l of lamps) l.cone.material.uniforms.uTime.value = t
     particles.material.uniforms.uTime.value = t
+    beamPts.material.uniforms.uTime.value = t
+    beamPts.material.uniforms.uI.value = 0.15 + 0.85 * (state?.power ?? 1)
   }
 
   return { world, lamps, accent, focus, focusLight, update, particles, wallStage: stage, hdr, ledMat }

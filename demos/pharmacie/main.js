@@ -8,6 +8,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { mountFilm } from '../_shared/film.js'
 import { PRODUCTS } from './data.js'
 import { FONT_LOADS } from './labels.js'
 import { createWorld, POS, RING_R } from './world.js'
@@ -36,7 +37,7 @@ const smoother = (t) => {
 }
 if (AUTOPLAY) document.body.classList.add('promo')
 window.__ready = false
-window.__tourDuration = 21
+window.__tourDuration = 28
 
 /* ---------- Loader (progression réelle) ---------- */
 const loaderEl = $('#loader')
@@ -152,6 +153,10 @@ const ring = { angle: 0, vel: 0, dragging: false, target: 0 }
 const sel = { index: -1, focus: 0, focusTarget: 0 }
 let world, lenis, tt = 0, ttTarget = 0
 let secTops = [], secH = []
+let filmTop = 1e9, filmLen = 0, filmCovered = false
+// scroll « virtuel » : le film épinglé ne compte pas dans la progression caméra / panneaux
+const vy = (y) => (y <= filmTop ? y : y < filmTop + filmLen ? filmTop : y - filmLen)
+const toReal = (v) => (v > filmTop + 1 ? v + filmLen : v)
 let started = false
 let live = false
 let sections = []
@@ -259,6 +264,8 @@ function setupScroll() {
     lenis.on('scroll', ScrollTrigger.update)
   }
   gsap.ticker.lagSmoothing(0)
+  const filmSec = document.querySelector('.film')
+  if (filmSec) mountFilm(filmSec, { gsap, ScrollTrigger, onCover: (v) => (filmCovered = v) })
   const navLinks = [...document.querySelectorAll('.nav a')]
   const dots = [...document.querySelectorAll('.dots button')]
   sections.forEach((sec, i) => {
@@ -274,7 +281,7 @@ function setupScroll() {
   const go = (id) => {
     const i = sections.findIndex((s) => s.id === id)
     if (i < 0) return
-    const y = i === 0 ? 0 : secTops[i] + secH[i] * 0.3
+    const y = i === 0 ? 0 : toReal(secTops[i] + secH[i] * 0.3)
     if (lenis) lenis.scrollTo(y, { duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) })
     else window.scrollTo({ top: y })
   }
@@ -289,10 +296,20 @@ function setupScroll() {
   })
   addEventListener('resize', onResize)
   ScrollTrigger.addEventListener('refresh', layoutMeasure)
+  ScrollTrigger.refresh()
 }
 function layoutMeasure() {
   const y = window.scrollY
-  secTops = sections.map((s) => s.getBoundingClientRect().top + y)
+  const fs = document.querySelector('.film')
+  const fsp = fs && fs.parentElement && fs.parentElement.classList.contains('pin-spacer') ? fs.parentElement : fs
+  if (fsp) {
+    filmTop = fsp.getBoundingClientRect().top + y
+    filmLen = fsp.offsetHeight
+  }
+  secTops = sections.map((s) => {
+    const t = s.getBoundingClientRect().top + y
+    return t > filmTop + 1 ? t - filmLen : t
+  })
   secH = sections.map((s) => s.offsetHeight)
 }
 function onResize() {
@@ -546,16 +563,20 @@ function ttToY(v) {
   return secTops[i] + (v - i) * (secTops[i + 1] - secTops[i])
 }
 function buildTour() {
-  const T = { t: 0 }
+  const T = { t: 0, f: 0 }
   tour = gsap.timeline({ paused: true })
   const tl = tour
   const upd = () => {
-    const y = ttToY(T.t)
+    const y = ttToY(T.t) + T.f * filmLen
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
     else window.scrollTo(0, y)
   }
   const mv = (to, dur, ease = 'power2.inOut', at) => tl.to(T, { t: to, duration: dur, ease, onUpdate: upd }, at)
-  mv(1.32, 2.7, 'power2.inOut', 4.6)       // héros -> services
+  const pinFrac = Math.min(1, (innerHeight * 1.4) / Math.max(1, filmLen))
+  mv(1.0, 1.7, 'power2.inOut', 4.6)        // héros -> film
+  tl.to(T, { f: pinFrac, duration: 5.0, ease: 'none', onUpdate: upd })   // film : révélation + plein cadre (~3.5 s visibles)
+  tl.to(T, { f: 1, duration: 0.9, ease: 'power1.inOut', onUpdate: upd })
+  mv(1.32, 1.6, 'power2.inOut')            // -> services
   mv(1.42, 1.1, 'none')                    // capsule s'ouvre
   tl.call(() => simUpload && simUpload(), null, '>-0.3')
   mv(2.28, 2.6, 'power2.inOut')            // -> produits
@@ -577,6 +598,7 @@ function buildTour() {
 
 /* ---------- Rendu + qualité adaptative ---------- */
 function render() {
+  if (filmCovered) return // le film couvre tout l'écran : inutile de rendre le WebGL
   if (level >= 2) composer.render()
   else renderer.render(scene, camera)
 }
@@ -638,7 +660,7 @@ window.__manual = MANUAL
 function frame(time, dt, rawDt) {
   clock += dt
   if (lenis) lenis.raf(time * 1000)
-  const y = window.scrollY
+  const y = vy(window.scrollY)
 
   // progression de la caméra
   if (secTops.length) {
@@ -671,7 +693,10 @@ function frame(time, dt, rawDt) {
   S.heroActive = tt < 0.6 && !AUTOPLAY
   S.helixRot = (tt - 3) * 1.1 + tipHue * 0.6
   S.signYaw = pointer.sx * 0.25
+  S.level = level
+  S.paused = filmCovered
   world.update(dt, clock, S)
+  if (!filmCovered) world.updateContact(S)
   world.setPointerRay((() => {
     raycaster.setFromCamera(new THREE.Vector2(pointer.sx, pointer.sy), camera)
     return raycaster.ray

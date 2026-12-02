@@ -281,3 +281,13 @@ body.promo .hint, body.promo .dots { display: none; }
   .reveal { opacity: 1; transform: none; }
   .scroll-cue span, .pulse, .hotspot .ring, .hint-icon::after { animation: none; }
 }
+
+/* ---------- film IA (transition vers la voiture 3D) ---------- */
+.film { background: var(--ink); pointer-events: none; }
+.film::after { background: linear-gradient(180deg, rgba(5,15,14,.72), transparent 28%, transparent 52%, rgba(5,15,14,.88)),
+  radial-gradient(120% 90% at 50% 46%, rgba(47,138,120,.10), transparent 60%); }
+.film-veil { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 80% at 50% 46%, #07201c 0%, #061513 55%, #050f0e 100%); opacity: 0; pointer-events: none; }
+.film .film-copy { z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(calc(48 * var(--px)), 12vh, calc(120 * var(--px))); max-width: min(46rem, 90vw); color: var(--ivory); }
+.film .film-kicker { font-family: var(--sans); font-weight: 600; font-size: calc(11 * var(--px)); letter-spacing: 0.32em; color: var(--brass); opacity: 1; margin: 0 0 calc(16 * var(--px)); }
+.film .film-copy h2 { font-size: clamp(calc(32 * var(--px)), 5vw, calc(72 * var(--px))); text-shadow: 0 2px 40px rgba(5,15,14,.7); margin: 0; }
+.hint.film-hide { opacity: 0 !important; }

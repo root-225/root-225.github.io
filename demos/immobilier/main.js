@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { mountFilm } from '../_shared/film.js'
 import { createWorld } from './world.js'
 import { HOTSPOTS, LISTINGS, QUARTIERS, STOPS } from './data.js'
 gsap.registerPlugin(ScrollTrigger)
@@ -22,7 +23,7 @@ const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s))
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const TOUR_DURATION = 21.5
+const TOUR_DURATION = 25.6
 
 if (AUTOPLAY) document.body.classList.add('autoplay')
 if (isMobile) document.body.classList.add('is-mobile')
@@ -580,6 +581,9 @@ $$('[data-split]').forEach((el) => {
   const em = el.querySelector('em')
   chars.push(...split(em || el))
 })
+// Film IA : le rendu WebGL est suspendu tant qu'il couvre l'écran
+let filmCover = false
+const filmFx = mountFilm($('#film'), { gsap, ScrollTrigger, onCover: (v) => { if (filmCover && !v) gSkip = 30; filmCover = v } })
 if (!REDUCED && !AUTOPLAY) {
   $$('.reveal').forEach((el) => gsap.from(el, { opacity: 0, y: 36, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' } }))
 }
@@ -608,7 +612,7 @@ function updateOverlays() {
     proj.copy(pos).project(camera)
     const onScreen = proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05
     const near = Math.abs(param - stopIndex[id]) < 1.05
-    const vis = inVilla && onScreen && near && !fly.inside
+    const vis = inVilla && onScreen && near && !fly.inside && !filmFx.timeline.scrollTrigger.isActive
     el.classList.toggle('show', vis)
     if (vis) el.style.transform = `translate3d(${(proj.x * 0.5 + 0.5) * w}px, ${(-proj.y * 0.5 + 0.5) * h}px, 0)`
   })
@@ -633,12 +637,12 @@ function onResize() {
   bloom.setSize?.(w, h)
   camera.aspect = w / h
   applyViewOffset()
-  computeAnchors()
   ScrollTrigger.refresh()
+  computeAnchors()
 }
 let rz
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(onResize, 120) })
-document.fonts?.ready.then(() => { computeAnchors(); ScrollTrigger.refresh() })
+document.fonts?.ready.then(() => { ScrollTrigger.refresh(); computeAnchors() })
 applyViewOffset()
 computeAnchors()
 
@@ -684,9 +688,11 @@ gsap.ticker.add((time, deltaMs) => {
   bloom.threshold = 2.4 - 1.5 * s.lamps
   grade.uniforms.time.value = (performance.now() % 1000) / 1000
   grade.uniforms.vig.value = 0.2 + 0.18 * s.lamps
-  composer.render(dt)
-  governor(deltaMs)
-  if (snapshotReq) {
+  if (!filmCover) {
+    composer.render(dt)
+    governor(deltaMs)
+  }
+  if (snapshotReq && !filmCover) {
     snapshotReq = false
     try { cardPh.style.backgroundImage = `url(${canvas.toDataURL('image/jpeg', 0.72)})`; cardPh.classList.add('has') } catch { /* ignore */ }
   }
@@ -725,19 +731,23 @@ function runTour() {
   window.__tourDuration = TOUR_DURATION
   const tl = gsap.timeline()
   const at = (t, fn) => tl.call(fn, null, t)
-  at(4.7, () => scrollTo('#stop-salon', { duration: 1.4 }))
-  at(6.3, () => openHotspot('salon', { scroll: false }))
-  at(8.0, () => { closeCard(); scrollTo('#stop-piscine', { duration: 1.3 }) })
-  at(9.7, () => scrollTo('#stop-suite', { duration: 1.7 }))
-  at(11.4, () => openHotspot('suite', { scroll: false }))
-  at(12.9, () => { closeCard(); scrollTo('#jour-nuit', { duration: 1.3 }) })
-  at(14.0, () => setTod(1, 2.0))
-  at(15.7, () => scrollTo('#biens', { duration: 1.3 }))
-  at(17.0, () => selectListing('palmiers'))
-  at(18.9, () => { closeCard(); releaseFly(1.2); state.selected = null; scrollTo('#hero', { duration: 2.3 }) })
-  at(19.0, () => setTod(0, 2.0))
-  at(19.4, () => document.body.classList.add('ending'))
-  at(19.6, () => $('#endcard').classList.add('show'))
+  const fst = filmFx.timeline.scrollTrigger
+  const fy = (k) => fst.start + (fst.end - fst.start) * k
+  at(4.7, () => scrollTo(fy(0), { duration: 1.1 }))
+  at(5.9, () => scrollTo(fy(0.9), { duration: 3.0 }))
+  at(9.0, () => scrollTo('#stop-salon', { duration: 1.4 }))
+  at(10.3, () => openHotspot('salon', { scroll: false }))
+  at(12.0, () => { closeCard(); scrollTo('#stop-piscine', { duration: 1.3 }) })
+  at(13.7, () => scrollTo('#stop-suite', { duration: 1.7 }))
+  at(15.4, () => openHotspot('suite', { scroll: false }))
+  at(16.9, () => { closeCard(); scrollTo('#jour-nuit', { duration: 1.3 }) })
+  at(18.0, () => setTod(1, 2.0))
+  at(19.7, () => scrollTo('#biens', { duration: 1.3 }))
+  at(21.0, () => selectListing('palmiers'))
+  at(22.9, () => { closeCard(); releaseFly(1.2); state.selected = null; scrollTo('#hero', { duration: 2.3 }) })
+  at(23.0, () => setTod(0, 2.0))
+  at(23.4, () => document.body.classList.add('ending'))
+  at(23.6, () => $('#endcard').classList.add('show'))
   return tl
 }
 

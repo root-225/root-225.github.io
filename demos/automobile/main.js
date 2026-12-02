@@ -12,6 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { createFloor } from './floor.js'
+import { mountFilm } from '../_shared/film.js'
 import { PAINTS, RIMS, SEATS, HOTSPOTS, BASE_PRICE, fcfa } from './config.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -33,7 +34,7 @@ if (PROMO) {
 }
 document.body.classList.add('is-intro')
 window.__ready = false
-window.__tourDuration = 20
+window.__tourDuration = 26.4
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -553,7 +554,11 @@ let maxScroll = 1
 function measureSections() {
   maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight)
   offsets = sectionEls.map((s) => Math.min(s.offsetTop, maxScroll))
+  // la caméra reste sur la pose « héros » pendant le film épinglé, puis glisse vers « design »
+  if (filmST && offsets.length > 1) offsets[0] = Math.min(Math.max(0, filmST.end), offsets[1] - 1)
 }
+let filmST = null
+let filmCover = false
 
 let scrollPx = 0
 let sScroll = 0
@@ -1142,7 +1147,7 @@ function frame() {
   const rawDt = clock.getDelta()
   const dt = Math.min(rawDt, 0.05)
   tAcc += dt
-  if (firstFrame) watchPerf(rawDt)
+  if (firstFrame && !filmCover) watchPerf(rawDt)
 
   // vélocité de scroll -> rotation des roues
   const sv = (scrollPx - frame.lastScroll || 0) / Math.max(dt, 0.001)
@@ -1192,7 +1197,7 @@ function frame() {
   updateSectionState()
 
   finalPass.uniforms.uTime.value = tAcc
-  composer.render(dt)
+  if (!filmCover || !firstFrame) composer.render(dt)
 
   if (!firstFrame) {
     firstFrame = true
@@ -1275,34 +1280,68 @@ function startTour() {
   }
 
   // 0–4.4 s : intro (déjà en cours)
-  // 4.4 -> design
-  scrollTo(sec('#design'), 1.1, 4.4)
-  tour.call(() => openHotspot('phares'), null, 5.9)
-  tour.call(() => closeCard(), null, 7.7)
+  // 4.4 -> film IA épinglé (~5,7 s : révélation puis plein cadre ~3,3 s), puis design
+  const film = $('#film')
+  const fy0 = () => Math.min(film.parentElement.offsetTop, maxScroll)
+  const fy1 = () => (filmST ? filmST.end : fy0())
+  scrollTo(fy0(), 0.8, 4.4)
+  const fyMid = fy0() + (fy1() - fy0()) * 0.53
+  scrollTo(fyMid, 2.2, 5.2, 'none')
+  scrollTo(fy1(), 3.5, 7.4, 'none')
+  const S = 6.4 // décalage dû au film
+  scrollTo(sec('#design'), 1.1, 4.4 + S)
+  tour.call(() => openHotspot('phares'), null, 5.9 + S)
+  tour.call(() => closeCard(), null, 7.7 + S)
   // performance
-  scrollTo(sec('#performance'), 1.1, 7.6)
+  scrollTo(sec('#performance'), 1.1, 7.6 + S)
   // configurateur
   // en portrait le panneau du configurateur est haut : on le fait remonter pour qu'il soit entièrement visible
   const cfgY = () => {
     const r = $('#cfg').getBoundingClientRect()
     return Math.min(maxScroll, Math.max(sec('#configurateur'), r.bottom + window.scrollY - innerHeight + 28))
   }
-  scrollTo(isPortrait() ? cfgY() : sec('#configurateur'), 1.1, 10.5)
-  tour.call(pickPaint(2), null, 11.9)
-  tour.call(pickPaint(3), null, 12.8)
-  tour.call(() => $$('#rims button')[2]?.click(), null, 13.2)
-  tour.call(pickPaint(1), null, 13.7)
-  tour.call(() => $('#t-lights').click(), null, 14.4)
-  tour.call(() => setView('int'), null, 15.0)
-  tour.call(() => setView('ext'), null, 16.5)
+  scrollTo(isPortrait() ? cfgY() : sec('#configurateur'), 1.1, 10.5 + S)
+  tour.call(pickPaint(2), null, 11.9 + S)
+  tour.call(pickPaint(3), null, 12.8 + S)
+  tour.call(() => $$('#rims button')[2]?.click(), null, 13.2 + S)
+  tour.call(pickPaint(1), null, 13.7 + S)
+  tour.call(() => $('#t-lights').click(), null, 14.4 + S)
+  tour.call(() => setView('int'), null, 15.0 + S)
+  tour.call(() => setView('ext'), null, 16.5 + S)
   // essai (traversée rapide) puis contact de nuit
-  scrollTo(sec('#essai'), 0.9, 16.4)
-  scrollTo(sec('#contact'), 0.9, 17.2, 'power2.inOut')
+  scrollTo(sec('#essai'), 0.9, 16.4 + S)
+  scrollTo(sec('#contact'), 0.9, 17.2 + S, 'power2.inOut')
   // retour héros / CTA
-  scrollTo(0, 1.7, 18.2, 'power3.inOut')
-  tour.call(() => state.lights && $('#t-lights').click(), null, 18.4)
-  tour.to({}, { duration: 0.1 }, 20)
+  scrollTo(0, 1.7, 18.2 + S, 'power3.inOut')
+  tour.call(() => state.lights && $('#t-lights').click(), null, 18.4 + S)
+  tour.to({}, { duration: 0.1 }, 20 + S)
   window.__tour = tour
+}
+
+/* ------------------------------------------------------------- film */
+function setupFilm() {
+  const sec = $('#film')
+  if (!sec) return
+  const veil = document.createElement('div')
+  veil.className = 'film-veil'
+  sec.appendChild(veil)
+  const { timeline } = mountFilm(sec, {
+    gsap,
+    ScrollTrigger,
+    onCover: (c) => {
+      filmCover = c
+      hint.classList.toggle('film-hide', c)
+    },
+  })
+  // fondu final vers l'ambiance du showroom 3D (même teinte que le fond WebGL) : raccord sans à-coup
+  timeline.fromTo(veil, { opacity: 0 }, { opacity: 1, ease: 'power1.in', duration: 0.12 }, 0.73)
+  const copy = sec.querySelector('.film-copy')
+  if (copy) timeline.to(copy, { autoAlpha: 0, y: -18, ease: 'power1.in', duration: 0.1 }, 0.72)
+  filmST = timeline.scrollTrigger
+  ScrollTrigger.addEventListener('refresh', () => {
+    measureSections()
+  })
+  ScrollTrigger.refresh()
 }
 
 /* ------------------------------------------------------------- boot */
@@ -1311,6 +1350,7 @@ async function boot() {
   buildConfigUI()
   buildForm()
   setupScroll()
+  setupFilm()
   measureSections()
 
   const [gltf, hdr, albedo, normal] = await Promise.all([load.gltf, load.hdr, load.albedo, load.normal])

@@ -85,6 +85,17 @@ function Gate({ onEnter }) {
   const hold = (v) => () => (holding.current = v)
   return (
     <div className="gate" role="dialog" aria-label="Accès au portfolio">
+      {/* AI-generated datacenter fly-through (Higgsfield / Seedance) */}
+      <video
+        className="gate-video"
+        src={matchMedia('(orientation: portrait)').matches ? '/media/film-9x16.mp4' : '/media/film-16x9.mp4'}
+        poster="/media/film-poster.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+      />
       <Logo draw className="gate-logo" />
       <pre className="gate-log" aria-hidden="true">
         {BOOT.slice(0, lines).map((l) => `> ${l}\n`)}

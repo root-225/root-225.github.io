@@ -44,6 +44,7 @@ const only = process.argv[2]
 for (const v of VIDEOS.filter((x) => !only || x.slug === only)) {
   const p = new URLSearchParams({
     record: '1', clip: `/promo/clips/${v.slug}.mp4`, kicker: v.kicker, title: v.title, badge: v.badge,
+    hookbg: `/promo/clips/ai-${v.slug === 'portfolio' ? 'cyber' : v.slug}.mp4`,
     caps: v.caps.join('|'), cta: v.cta, sub: v.sub ?? 'Conception · 3D · animation · mise en ligne',
   })
   const out = `${OUT}/tiktok-${v.slug}.mp4`

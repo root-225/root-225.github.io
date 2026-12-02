@@ -318,3 +318,12 @@ body.promo .dots, body.promo .scrollhint, body.promo .hint { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .loader__mark, .pill i, .pin::after, .scrollhint i::after, .ping { animation: none; }
 }
+
+/* ---------- Film plein cadre ---------- */
+.film { pointer-events: none; }
+.film::after { background: linear-gradient(180deg, rgba(11, 61, 46, 0.45), transparent 32%, transparent 55%, rgba(8, 42, 32, 0.72)); }
+.film-copy { left: var(--gut); bottom: 12vh; max-width: min(40rem, 88vw); color: #f4fbf8; }
+.film-copy .film-kicker { font-family: var(--sans); font-weight: 800; font-size: 12px; letter-spacing: 0.22em; color: #bff0d8; opacity: 1; display: flex; align-items: center; gap: 12px; }
+.film-copy .film-kicker::before { content: ''; width: 34px; height: 2px; background: var(--leaf); display: block; }
+.film-copy h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 6.4vw, 96px); line-height: 0.98; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144; text-shadow: 0 2px 30px rgba(8, 42, 32, 0.45); }
+.film-copy h2 em { color: #8fe3bd; }

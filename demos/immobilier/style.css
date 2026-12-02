@@ -303,3 +303,13 @@ body.ending .hero-in, body.ending .hero .lead { opacity: 0; transition: opacity 
 @media (max-width: 760px) {
   .tag { display: none !important; }
 }
+
+/* ---- Film cinématique ---- */
+.film { background: #14100a; }
+.film::after { background: linear-gradient(180deg, rgba(20, 14, 4, 0.45), transparent 32%, transparent 48%, rgba(20, 14, 4, 0.72)); }
+.film-copy { left: var(--gut); right: var(--gut); bottom: 12vh; max-width: 44rem; color: var(--ivory); text-shadow: 0 2px 36px rgba(20, 14, 4, 0.5); }
+.film-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold-2); opacity: 1; margin: 0 0 16px; }
+.film-copy h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; letter-spacing: -0.01em; margin: 0 0 18px; }
+.film-copy h2 em { font-style: italic; color: var(--gold-2); }
+.film-sub { margin: 0; font-family: var(--sans); font-size: 15px; color: rgba(250, 246, 238, 0.82); max-width: 30rem; }
+@media (max-width: 760px) { .film-copy { bottom: 9vh; } }

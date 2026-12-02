@@ -45,3 +45,4 @@ em { font-style: normal; color: #ff8a1f; }
   #badge { font-size: 1.8vh; } .cap { font-size: 4.5vh; } #cta p { font-size: 2.4vh; } #cta .url { font-size: 5vh; }
   #logo, .logo2 { width: 14vh; }
 }
+#bg.ai { filter: brightness(.6) saturate(1.1); transform: scale(1.04); }

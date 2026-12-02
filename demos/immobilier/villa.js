@@ -274,9 +274,10 @@ export function buildVilla({ kit, L, quality }) {
   // arbres modèles 3D (si présents)
   const trees = []
   if (L.tree) {
-    const spots = [[-17, -6, 0.6], [17.5, -5, 4.0], [-4, -16, 2.0], [6, -18, 5.0]]
+    const spots = [[-17, -6, 0.6], [17.5, -5, 4.0], [-4, -16, 2.0], [6, -18, 5.0], [-20, 7, 3.1], [21, 5, 1.2]]
+    let k = 0
     for (const [x, z, r] of spots) {
-      const t = place(L.tree, [x, 0, z], r, 7.2 + rnd() * 1.5, garden)
+      const t = place(k++ & 1 && L.tree2 ? L.tree2 : L.tree, [x, 0, z], r, 7.2 + rnd() * 1.5, garden)
       if (t) trees.push(t)
     }
   }

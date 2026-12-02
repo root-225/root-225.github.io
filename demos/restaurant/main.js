@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { loadAssets, buildWorld, STATIONS, TABLE_Y } from './world.js'
 import { quality } from './dishes.js'
+import { mountFilm } from '../_shared/film.js'
 import { uTime } from './fx.js'
 import { DISHES, fcfa } from './data.js'
 import { clamp, lerp, smooth, damp } from './util.js'
@@ -35,7 +36,7 @@ document.documentElement.classList.toggle('promo', PROMO)
 document.body.classList.add('is-loading')
 if (!PROMO && matchMedia('(hover: hover) and (pointer: fine)').matches) document.body.classList.add('has-cursor')
 window.__ready = false
-window.__tourDuration = 21.5
+window.__tourDuration = 27.4
 
 /* ----------------------------------------------------------------- renderer */
 const canvas = $('#gl')
@@ -173,6 +174,7 @@ function buildRail() {
 
 /* ------------------------------------------------------------------ state */
 const S = {
+  glow: 0, // warm candle boost around the film, eased so the scene/film hand-off is continuous
   u: 0, // smoothed chapter coordinate (0..N-1)
   uRaw: 0,
   uTarget: 0,
@@ -512,7 +514,15 @@ addEventListener('pointerup', (e) => {
 
 /* -------------------------------------------------------------------- scroll */
 let lenis = null
+let filmCover = false
+let filmEl = null
+let filmST = null
 function initScroll() {
+  filmEl = document.querySelector('.film')
+  if (filmEl) {
+    const f = mountFilm(filmEl, { gsap, ScrollTrigger, onCover: (c) => (filmCover = c) })
+    filmST = f.timeline.scrollTrigger
+  }
   computeMids()
   if (!PROMO && !reduced) {
     lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95 })
@@ -546,6 +556,7 @@ function initScroll() {
       else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
     }),
   )
+  ScrollTrigger.refresh()
 }
 
 /* ------------------------------------------------------------------- resize */
@@ -595,7 +606,7 @@ function updateRig(u, t) {
   vA.set(s0.x + a.a[0], a.a[1], s0.z + a.a[2])
   vB.set(s1.x + b.a[0], b.a[1], s1.z + b.a[2])
   key.target.position.lerpVectors(vA, vB, w)
-  key.intensity = lerp(a.I, b.I, w) * (0.97 + 0.03 * Math.sin(t * 2.0))
+  key.intensity = lerp(a.I, b.I, w) * (0.97 + 0.03 * Math.sin(t * 2.0)) * (1 + 0.12 * S.glow * (flick(t, 0) - 1))
   key.angle = lerp(a.ang, b.ang, w)
   rim.position.set(key.target.position.x + 1.6, 1.8, key.target.position.z - 2.4)
   rim.target.position.copy(key.target.position)
@@ -609,7 +620,7 @@ function updateRig(u, t) {
     else if (A0) l.position.copy(A0)
     else if (A1) l.position.copy(A1)
     l.position.y += 0.02
-    l.intensity = inten * flick(t, k)
+    l.intensity = inten * flick(t, k) * (1 + 0.45 * S.glow)
   })
 }
 
@@ -761,6 +772,11 @@ function frame() {
   S.my = damp(S.my, S.tmy, 3.2, dt)
   S.fz = damp(S.fz, S.focus >= 0 ? 1 : 0, 4, dt)
 
+  // flame shared by the 3D candles and the film's CSS tint (same flick() signal)
+  const fp = filmST ? filmST.progress : 0
+  S.glow = damp(S.glow, fp > 0.02 && fp < 0.999 ? 1 : 0, 1.6, dt)
+  if (filmEl && (S.glow > 0.01 || filmCover)) filmEl.style.setProperty('--flame', (0.5 + 0.5 * flick(S.t, 0) + 0.12 * S.glow).toFixed(3))
+
   tickCarousel(dt, S.t)
   updateHotspots(S.t)
   updateRig(S.u, S.t)
@@ -771,7 +787,7 @@ function frame() {
     cur.y = damp(cur.y, cur.ty, 16, dt)
     cursorEl.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`
   }
-  composer.render(dt)
+  if (!filmCover) composer.render(dt)
 }
 
 function startLoop() {
@@ -792,26 +808,36 @@ function runTour() {
   computeMids()
   const tl = gsap.timeline()
   const at = (t, fn) => tl.call(fn, null, t)
+  // film pin range: reveal completes at ~60% of the scrub; hold there ~3.5 s, then travel on to the carte
+  const fs = filmST ? filmST.start : mids[1]
+  const fe = filmST ? filmST.end : mids[1]
+  const yHold = fs + (fe - fs) * 0.64
+  const yTo = (y0, y1, dur, ease) => {
+    const o = { y: y0 }
+    return gsap.fromTo(o, { y: y0 }, { y: y1, duration: dur, ease, immediateRender: false, onUpdate: () => window.scrollTo(0, o.y) })
+  }
+  const D = 5.9 // extra time taken by the film
   tl.add(scrollTween(0, 1, 1.3), 4.4)
-  tl.add(scrollTween(1, 2, 1.3), 6.9)
-  at(8.4, () => goDish(1))
-  at(9.5, () => goDish(2))
-  at(10.6, () => openDish(2))
-  at(12.1, () => closeDish())
-  tl.add(scrollTween(2, 3, 1.2), 12.1)
-  at(13.6, () => openHotspot(0))
-  at(14.7, () => closeHotspot())
-  tl.add(scrollTween(3, 4, 1.1), 14.7)
-  at(15.9, () => {
+  tl.add(yTo(mids[1], yHold, 2.2, 'power1.inOut'), 6.9)
+  tl.add(yTo(yHold, mids[2], 1.6, 'power2.inOut'), 12.6)
+  at(8.4 + D, () => goDish(1))
+  at(9.5 + D, () => goDish(2))
+  at(10.6 + D, () => openDish(2))
+  at(12.1 + D, () => closeDish())
+  tl.add(scrollTween(2, 3, 1.2), 12.1 + D)
+  at(13.6 + D, () => openHotspot(0))
+  at(14.7 + D, () => closeHotspot())
+  tl.add(scrollTween(3, 4, 1.1), 14.7 + D)
+  at(15.9 + D, () => {
     setCov(4)
     $('#resName').value = 'Awa Koné'
     $('#resTel').value = '+225 07 00 00 00 00'
     const lab = $$('#slots input').find((x) => x.value === '20:30')
     if (lab) lab.checked = true
   })
-  tl.add(scrollTween(4, 5, 1.0), 16.9)
-  tl.add(scrollTween(5, 0, 1.8, 'power2.inOut'), 18.8)
-  tl.call(() => (window.__tourDone = true), null, 21.4)
+  tl.add(scrollTween(4, 5, 1.0), 16.9 + D)
+  tl.add(scrollTween(5, 0, 1.8, 'power2.inOut'), 18.8 + D)
+  tl.call(() => (window.__tourDone = true), null, 21.4 + D)
   return tl
 }
 
