@@ -3,6 +3,7 @@ import profile from './data/profile.json'
 import projects from './data/projects.json'
 import skills from './data/skills.json'
 import timeline from './data/timeline.json'
+import demos from './data/demos.json'
 import Logo from './components/Logo.jsx'
 import Icon from './components/Icon.jsx'
 import { rig } from './rig.js'
@@ -18,8 +19,9 @@ const LEVELS = [
   { id: 'competences', code: 'B2', name: 'Salle serveurs' },
   { id: 'ia', code: 'B3', name: 'Noyau IA' },
   { id: 'projets', code: 'B4', name: 'Opérations' },
-  { id: 'journal', code: 'B5', name: 'Journal' },
-  { id: 'contact', code: 'B6', name: 'Uplink' },
+  { id: 'studio', code: 'B5', name: 'Studio 3D' },
+  { id: 'journal', code: 'B6', name: 'Journal' },
+  { id: 'contact', code: 'B7', name: 'Uplink' },
 ]
 const STATUS = { live: 'EN LIGNE', wip: 'EN COURS', prod: 'PRODUCTION' }
 const aiGroup = skills.find((s) => s.id === 'ai')
@@ -123,7 +125,7 @@ function Hud({ level, depth, onTerminal }) {
   const pos = useRef(null)
   useEffect(() => {
     const move = (e) => {
-      if (pos.current) pos.current.textContent = `X:${String(e.clientX).padStart(4, '0')} Y:${String(e.clientY).padStart(4, '0')}`
+      if (pos.current) pos.current.textContent = `X:${String(Math.round(e.clientX)).padStart(4, '0')} Y:${String(Math.round(e.clientY)).padStart(4, '0')}`
     }
     window.addEventListener('pointermove', move)
     return () => window.removeEventListener('pointermove', move)
@@ -165,6 +167,29 @@ function Hud({ level, depth, onTerminal }) {
         &gt;_ terminal
       </button>
     </>
+  )
+}
+
+function Reticle() {
+  const el = useRef(null)
+  const [label, setLabel] = useState(null)
+  useEffect(() => {
+    const move = (e) => {
+      if (el.current) el.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+    }
+    const hover = (e) => setLabel(e.detail)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('world-hover', hover)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('world-hover', hover)
+    }
+  }, [])
+  return (
+    <div ref={el} className={`reticle ${label ? 'on' : ''}`} aria-hidden="true">
+      <span className="reticle-ring" />
+      {label && <span className="reticle-label">{label}</span>}
+    </div>
   )
 }
 
@@ -220,7 +245,7 @@ function Contact() {
       setTimeout(() => setCopied(false), 1800)
     })
   return (
-    <Level i={6} side="center" title="Ouvrir un canal sécurisé">
+    <Level i={7} side="center" title="Ouvrir un canal sécurisé">
       <p className="lead">Une mission, un audit, une formation ou un projet IA ? Le canal est ouvert.</p>
       <div className="row">
         <a className="btn btn--hot" href={`mailto:${profile.email}`}>
@@ -247,6 +272,8 @@ export default function App() {
   const [term, setTerm] = useState(false)
   useReveal()
 
+  const goTo = useCallback((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), [])
+
   const enter = useCallback(() => {
     setEntered(true)
     rig.glitch = 1.2
@@ -255,6 +282,34 @@ export default function App() {
   useEffect(() => {
     document.body.style.overflow = entered ? '' : 'hidden'
   }, [entered])
+
+  // ?autoplay=1 : scripted scroll tour through every level (used to record promo videos).
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('autoplay')) return
+    enter()
+    document.documentElement.style.scrollBehavior = 'auto'
+    document.documentElement.classList.add('autoplay')
+    const MOVE = 1.6
+    const HOLD = 2.4
+    window.__tourDuration = LEVELS.length * (MOVE + HOLD) + 1
+    window.__startTour = () => {
+      const centers = LEVELS.map((l) => {
+        const el = document.getElementById(l.id)
+        return Math.min(el.offsetTop + el.offsetHeight / 2 - innerHeight / 2, document.body.scrollHeight - innerHeight)
+      })
+      const t0 = performance.now()
+      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+      const step = (now) => {
+        const t = (now - t0) / 1000
+        const i = Math.min(Math.floor(t / (MOVE + HOLD)), LEVELS.length - 1)
+        const k = Math.min(1, (t - i * (MOVE + HOLD)) / MOVE)
+        const from = i === 0 ? 0 : centers[i - 1]
+        scrollTo(0, from + (Math.max(0, centers[i]) - from) * ease(Math.max(0, k)))
+        if (t < window.__tourDuration) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    }
+  }, [enter])
 
   // Scroll -> fractional level index for the camera rig.
   useEffect(() => {
@@ -320,12 +375,13 @@ export default function App() {
   return (
     <>
       <Suspense fallback={<div className="world no-webgl" />}>
-        <World projects={projects} />
+        <World projects={projects} demos={demos} onNavigate={goTo} />
       </Suspense>
       <div className="scan" aria-hidden="true" />
       {!entered && <Gate onEnter={enter} />}
       <Hud level={level} depth={depth} onTerminal={() => setTerm(true)} />
       {term && <Terminal onClose={() => setTerm(false)} />}
+      <Reticle />
 
       <main className={entered ? 'on' : ''}>
         <section id="perimetre" className="level level--left hero" aria-labelledby="hero-t">
@@ -433,7 +489,26 @@ export default function App() {
           </div>
         </Level>
 
-        <Level i={5} side="left" title="Journal système">
+        <Level i={5} side="left" title="Sites immersifs pour vos clients">
+          <p>
+            Je conçois des sites web 3D interactifs pour les entreprises : votre activité devient une expérience. Cinq démos,
+            cinq secteurs — cliquez sur un écran ou une carte.
+          </p>
+          <ul className="demos">
+            {demos.map((d) => (
+              <li key={d.slug}>
+                <a href={`/demos/${d.slug}/`} target="_blank" rel="noreferrer">
+                  <span className="demo-sector">{d.sector}</span>
+                  <b>{d.brand}</b>
+                  <span className="muted">{d.tagline}</span>
+                  <span className="demo-go">ouvrir la démo ↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Level>
+
+        <Level i={6} side="left" title="Journal système">
           <ol className="log">
             {timeline.entries.map((e) => (
               <li key={e.org + e.title}>

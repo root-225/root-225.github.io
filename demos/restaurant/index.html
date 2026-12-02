@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Maison Attiéké — Gastronomie ivoirienne à Cocody, Abidjan</title>
+    <meta
+      name="description"
+      content="Maison Attiéké, restaurant de gastronomie ivoirienne contemporaine à Cocody (Abidjan) : carte immersive en 3D, ambiance à la bougie, réservation en ligne. Projet de démonstration."
+    />
+    <meta name="theme-color" content="#0d0705" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0705'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23d9a85a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d9a85a'/%3E%3C/svg%3E" />
+    <meta property="og:title" content="Maison Attiéké — Gastronomie ivoirienne à Cocody" />
+    <meta property="og:description" content="Une expérience 3D immersive : la carte, l'ambiance, la réservation." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Maison Attiéké",
+        "servesCuisine": "Cuisine ivoirienne contemporaine",
+        "priceRange": "3 000 – 7 500 FCFA",
+        "telephone": "+225 07 00 00 00 00",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Rue des Jardins, Riviera 2",
+          "addressLocality": "Cocody, Abidjan",
+          "addressCountry": "CI"
+        },
+        "openingHours": ["Tu-Th 12:00-15:00", "Tu-Th 19:00-23:00", "Fr-Sa 12:00-15:00", "Fr-Sa 19:00-24:00", "Su 12:00-17:00"]
+      }
+    </script>
+  </head>
+  <body data-side="left">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+    <!-- Loader -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader__inner">
+        <p class="loader__eyebrow">Cocody · Abidjan</p>
+        <p class="loader__brand">Maison <em>Attiéké</em></p>
+        <div class="loader__bar"><i id="loaderBar"></i></div>
+        <p class="loader__pct"><span id="pct">0</span><small>%</small></p>
+        <p class="loader__hint">Allumage des bougies…</p>
+      </div>
+    </div>
+
+    <header class="nav" id="nav">
+      <a class="brand" href="#accueil" aria-label="Maison Attiéké — accueil">Maison <em>Attiéké</em></a>
+      <nav aria-label="Sections">
+        <a href="#histoire">L’histoire</a>
+        <a href="#carte">La carte</a>
+        <a href="#ambiance">L’ambiance</a>
+        <a href="#reservation">Réserver</a>
+        <a href="#infos">Infos</a>
+      </nav>
+      <a class="btn btn--sm" href="#reservation">Réserver une table</a>
+    </header>
+
+    <ol class="rail" id="rail" aria-hidden="true">
+      <li class="is-on"></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+    </ol>
+
+    <main id="chapters">
+      <!-- 0 · HERO -->
+      <section class="chapter" id="accueil" data-side="left" aria-labelledby="h-hero">
+        <div class="sticky">
+          <div class="panel panel--hero">
+            <p class="eyebrow rv">Gastronomie ivoirienne contemporaine</p>
+            <h1 class="hero__title" id="h-hero">
+              <span class="line"><span>Maison</span></span>
+              <span class="line"><span><em>Attiéké</em></span></span>
+            </h1>
+            <p class="lead rv">
+              Cocody, Abidjan. La cuisine de nos grand-mères, dressée comme un bijou — à la seule lueur des bougies.
+            </p>
+            <div class="cta rv">
+              <a class="btn" href="#carte">Découvrir la carte</a>
+              <a class="btn btn--ghost" href="#reservation">Réserver</a>
+            </div>
+          </div>
+          <div class="scrollhint" aria-hidden="true"><i></i><span>Défiler</span></div>
+        </div>
+      </section>
+
+      <!-- 1 · HISTOIRE -->
+      <section class="chapter" id="histoire" data-side="right" aria-labelledby="h-histoire">
+        <div class="sticky sticky--right">
+          <div class="panel">
+            <p class="eyebrow rv">I · L’histoire de la cheffe</p>
+            <h2 id="h-histoire" class="rv">Une cuisine née au marché de <em>Cocody</em></h2>
+            <p class="rv">
+              Aya Kouadio grandit entre les étals, une main dans l’attiéké de sa grand-mère, l’autre sur le carnet de
+              recettes de sa mère. Formée à Abidjan puis en cuisine gastronomique, elle rentre en 2019 ouvrir la Maison
+              Attiéké&nbsp;: des gestes ancestraux, une précision de joaillier.
+            </p>
+            <blockquote class="rv">« Le feu de bois pour la mémoire, la précision pour l’avenir. »<cite>Aya Kouadio, cheffe</cite></blockquote>
+            <ul class="stats rv">
+              <li><b>2019</b><span>ouverture</span></li>
+              <li><b>100&nbsp;%</b><span>produits ivoiriens</span></li>
+              <li><b>3</b><span>générations de recettes</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · CARTE -->
+      <section class="chapter" id="carte" data-side="left" aria-labelledby="h-carte">
+        <div class="sticky">
+          <div class="panel panel--carte">
+            <p class="eyebrow rv">II · La carte</p>
+            <h2 id="h-carte" class="rv">Six assiettes, <em>une seule</em> histoire</h2>
+            <div class="dish rv" aria-live="polite">
+              <p class="dish__kicker" id="dishKicker">Signature</p>
+              <h3 class="dish__name" id="dishName">Attiéké, poisson braisé</h3>
+              <p class="dish__price" id="dishPrice">6 500 FCFA</p>
+              <p class="dish__desc" id="dishDesc"></p>
+            </div>
+            <div class="dish__ctrl rv">
+              <button class="round" id="dishPrev" type="button" aria-label="Plat précédent">←</button>
+              <ol class="dots" id="dishDots" aria-label="Choisir un plat"></ol>
+              <button class="round" id="dishNext" type="button" aria-label="Plat suivant">→</button>
+              <button class="btn btn--sm" id="dishOpen" type="button">Voir la fiche</button>
+            </div>
+            <p class="hint rv"><span class="hint__ic" aria-hidden="true">⟷</span> Glissez pour faire tourner la table · cliquez sur une assiette</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · AMBIANCE -->
+      <section class="chapter" id="ambiance" data-side="left" aria-labelledby="h-ambiance">
+        <div class="sticky">
+          <div class="panel">
+            <p class="eyebrow rv">III · L’ambiance</p>
+            <h2 id="h-ambiance" class="rv">À la lueur des <em>bougies</em></h2>
+            <p class="rv">
+              Quarante couverts, une salle en iroko et laiton, des flammes qui dansent sur la nappe. Ici on prend son
+              temps&nbsp;: la musique reste basse, les assiettes arrivent chaudes, la conversation fait le reste.
+            </p>
+            <p class="hint rv"><span class="hint__ic" aria-hidden="true">◎</span> Touchez les points lumineux sur la table</p>
+            <ul class="sr-only">
+              <li>Bougies de cire d’abeille de Korhogo</li>
+              <li>Bissap maison à l’hibiscus</li>
+              <li>Tables en iroko massif</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · RESERVATION -->
+      <section class="chapter" id="reservation" data-side="right" aria-labelledby="h-res">
+        <div class="sticky sticky--right">
+          <div class="panel panel--form">
+            <p class="eyebrow rv">IV · Réservation</p>
+            <h2 id="h-res" class="rv">Votre table <em>vous attend</em></h2>
+            <form class="res rv" id="resForm" novalidate>
+              <div class="res__row">
+                <label class="field">
+                  <span>Date</span>
+                  <input type="date" id="resDate" name="date" required />
+                </label>
+                <div class="field field--cov">
+                  <span id="covLabel">Couverts</span>
+                  <div class="stepper" role="group" aria-labelledby="covLabel">
+                    <button type="button" id="covMinus" aria-label="Un couvert de moins">−</button>
+                    <output id="covOut" for="covMinus covPlus">2</output>
+                    <button type="button" id="covPlus" aria-label="Un couvert de plus">+</button>
+                  </div>
+                </div>
+              </div>
+              <fieldset class="field slots">
+                <legend>Heure</legend>
+                <div class="chips" id="slots"></div>
+              </fieldset>
+              <div class="res__row">
+                <label class="field"><span>Nom</span><input type="text" id="resName" name="name" autocomplete="name" placeholder="Votre nom" required /></label>
+                <label class="field"><span>Téléphone</span><input type="tel" id="resTel" name="tel" autocomplete="tel" placeholder="+225 07 00 00 00 00" required /></label>
+              </div>
+              <button class="btn btn--block" type="submit">Demander ma table</button>
+              <p class="fine">Démonstration : aucune donnée n’est envoyée ni enregistrée.</p>
+            </form>
+            <div class="res__ok" id="resOk" hidden tabindex="-1">
+              <p class="eyebrow">Demande enregistrée</p>
+              <p class="res__okmsg" id="resOkMsg"></p>
+              <button class="btn btn--ghost btn--sm" id="resAgain" type="button">Modifier</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · INFOS -->
+      <section class="chapter" id="infos" data-side="left" aria-labelledby="h-infos">
+        <div class="sticky">
+          <div class="panel panel--infos">
+            <p class="eyebrow rv">V · Horaires &amp; adresse</p>
+            <h2 id="h-infos" class="rv">Poussez la <em>porte</em></h2>
+            <div class="infos rv">
+              <dl class="hours">
+                <div><dt>Mardi – Jeudi</dt><dd>12h – 15h · 19h – 23h</dd></div>
+                <div><dt>Vendredi – Samedi</dt><dd>12h – 15h · 19h – minuit</dd></div>
+                <div><dt>Dimanche</dt><dd>12h – 17h</dd></div>
+                <div><dt>Lundi</dt><dd>Fermé</dd></div>
+              </dl>
+              <address>
+                Rue des Jardins, Riviera 2<br />
+                Cocody, Abidjan — Côte d’Ivoire<br />
+                <a href="tel:+2250700000000">+225 07 00 00 00 00</a><br />
+                <a href="mailto:bonjour@maison-attieke.example">bonjour@maison-attieke.example</a>
+              </address>
+            </div>
+            <div class="cta rv">
+              <a class="btn" href="#reservation">Réserver une table</a>
+              <a class="btn btn--ghost" href="https://www.openstreetmap.org/search?query=Cocody%20Abidjan" target="_blank" rel="noopener">Voir l’itinéraire</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="foot__demo">
+        Projet de démonstration — conçu par <a href="https://root-225.github.io/" target="_blank" rel="noopener">root225r01</a>
+      </p>
+      <details class="credits">
+        <summary>Crédits &amp; licences</summary>
+        <p>
+          Modèles 3D, HDRI et textures&nbsp;: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, licence
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>.
+        </p>
+        <ul>
+          <li><a href="https://polyhaven.com/a/strawberry_chocolate_cake" target="_blank" rel="noopener">Strawberry Chocolate Cake</a> — Kuutti Siitonen</li>
+          <li><a href="https://polyhaven.com/a/carrot_cake" target="_blank" rel="noopener">Carrot Cake</a> — Greg Zaal, James Ray Cock</li>
+          <li><a href="https://polyhaven.com/a/bananas" target="_blank" rel="noopener">Bananas</a> — Alexander Shulha</li>
+          <li><a href="https://polyhaven.com/a/lemon" target="_blank" rel="noopener">Lemon</a>, <a href="https://polyhaven.com/a/yellow_onion" target="_blank" rel="noopener">Yellow Onion</a>, <a href="https://polyhaven.com/a/jug_01" target="_blank" rel="noopener">Jug 01</a> — Kuutti Siitonen</li>
+          <li>
+            <a href="https://polyhaven.com/a/food_lime_01" target="_blank" rel="noopener">Lime</a>,
+            <a href="https://polyhaven.com/a/food_avocado_01" target="_blank" rel="noopener">Avocado</a>,
+            <a href="https://polyhaven.com/a/food_lychee_01" target="_blank" rel="noopener">Lychee</a>,
+            <a href="https://polyhaven.com/a/food_pomegranate_01" target="_blank" rel="noopener">Pomegranate</a>,
+            <a href="https://polyhaven.com/a/food_ginger_01" target="_blank" rel="noopener">Ginger</a>,
+            <a href="https://polyhaven.com/a/wooden_bowl_01" target="_blank" rel="noopener">Wooden Bowl 01</a> — Oliver Harries
+          </li>
+          <li><a href="https://polyhaven.com/a/ceramic_pot" target="_blank" rel="noopener">Ceramic Pot</a> — Aron Łyczek</li>
+          <li><a href="https://polyhaven.com/a/brass_pot_02" target="_blank" rel="noopener">Brass Pot 02</a> — Rico Cilliers</li>
+          <li><a href="https://polyhaven.com/a/carved_wooden_plate" target="_blank" rel="noopener">Carved Wooden Plate</a> — Jan Martens</li>
+          <li><a href="https://polyhaven.com/a/brass_goblets" target="_blank" rel="noopener">Brass Goblets</a>, <a href="https://polyhaven.com/a/brass_candleholders" target="_blank" rel="noopener">Brass Candleholders</a> — Tina</li>
+          <li><a href="https://polyhaven.com/a/wine_bottles_01" target="_blank" rel="noopener">Wine Bottles 01</a> — Rico Cilliers, Jurita Burger</li>
+          <li><a href="https://polyhaven.com/a/dining_chair_02" target="_blank" rel="noopener">Dining Chair 02</a> — James Ray Cock</li>
+          <li><a href="https://polyhaven.com/a/christmas_photo_studio_01" target="_blank" rel="noopener">Christmas Photo Studio 01</a> (HDRI) — Sergej Majboroda</li>
+          <li><a href="https://polyhaven.com/a/dark_wood" target="_blank" rel="noopener">Dark Wood</a> — Dario Barresi, Dimitrios Savva, Rico Cilliers</li>
+          <li><a href="https://polyhaven.com/a/marble_01" target="_blank" rel="noopener">Marble 01</a> — Rob Tuytel</li>
+          <li><a href="https://polyhaven.com/a/plank_flooring_04" target="_blank" rel="noopener">Plank Flooring 04</a> — Dimitrios Savva</li>
+        </ul>
+        <p>Plats, verres, bougies, assiettes et mobilier de bar&nbsp;: modélisation procédurale three.js. Polices&nbsp;: Cormorant Garamond &amp; Jost (SIL OFL).</p>
+      </details>
+    </footer>
+
+    <!-- Dish card (opened by clicking a dish on the 3D table) -->
+    <aside class="dishcard" id="dishCard" role="dialog" aria-modal="false" aria-labelledby="dcName" hidden>
+      <button class="dishcard__x" id="dcClose" type="button" aria-label="Fermer la fiche">×</button>
+      <p class="eyebrow" id="dcKicker">Signature</p>
+      <h3 id="dcName">Attiéké, poisson braisé</h3>
+      <p class="dishcard__price" id="dcPrice">6 500 FCFA</p>
+      <p id="dcDesc"></p>
+      <h4>Ingrédients</h4>
+      <ul class="tags" id="dcIngr"></ul>
+      <dl class="meta" id="dcMeta"></dl>
+      <div class="dishcard__cta">
+        <a class="btn btn--sm" href="#reservation" id="dcBook">Réserver pour ce plat</a>
+        <button class="btn btn--ghost btn--sm" type="button" id="dcNext">Plat suivant →</button>
+      </div>
+    </aside>
+
+    <!-- Hotspot card -->
+    <aside class="hscard" id="hsCard" role="dialog" aria-modal="false" aria-labelledby="hsTitle" hidden>
+      <button class="dishcard__x" id="hsClose" type="button" aria-label="Fermer">×</button>
+      <p class="eyebrow">Détail</p>
+      <h3 id="hsTitle"></h3>
+      <p id="hsText"></p>
+    </aside>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

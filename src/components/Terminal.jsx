@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import profile from '../data/profile.json'
 import projects from '../data/projects.json'
 import skills from '../data/skills.json'
+import demos from '../data/demos.json'
 
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
 const COMMANDS = {
-  help: () => 'commandes : whoami · skills · projects · contact · goto <niveau> · nmap · clear · exit',
+  help: () => 'commandes : whoami · skills · projects · demos · contact · goto b0..b7 · nmap · clear · exit',
   whoami: () => `${profile.alias} — ${profile.name}\n${profile.role}\n${profile.location}`,
   skills: () => skills.map((s) => `${String(s.port).padStart(5)}/tcp open  ${s.title}`).join('\n'),
+  demos: () => demos.map((d) => `${d.sector.padEnd(11)} ${d.brand.padEnd(18)} /demos/${d.slug}/`).join('\n'),
   projects: () => projects.map((p) => `${p.ref}  ${p.status.padEnd(5)} ${p.title}`).join('\n'),
   contact: () => [`mail  ${profile.email}`, ...profile.socials.map((s) => `${s.label.padEnd(5)} ${s.url}`)].join('\n'),
   nmap: () =>
@@ -17,9 +19,9 @@ const COMMANDS = {
     '\nHost is up. Motivation: 100%.',
   sudo: () => `${profile.alias} n'est pas dans le fichier sudoers. Cet incident sera signalé. 🙂`,
   goto: (arg) => {
-    const map = { b0: 'perimetre', b1: 'identite', b2: 'competences', b3: 'ia', b4: 'projets', b5: 'journal', b6: 'contact' }
+    const map = { b0: 'perimetre', b1: 'identite', b2: 'competences', b3: 'ia', b4: 'projets', b5: 'studio', b6: 'journal', b7: 'contact' }
     const id = map[arg?.toLowerCase()] ?? arg
-    if (!document.getElementById(id ?? '')) return 'usage : goto b0..b6'
+    if (!document.getElementById(id ?? '')) return 'usage : goto b0..b7'
     go(id)
     return `→ ${id}`
   },

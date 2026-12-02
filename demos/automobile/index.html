@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lagune Motors — Showroom automobile premium à Abidjan</title>
+    <meta
+      name="description"
+      content="Lagune Motors, concessionnaire automobile premium à Abidjan (Zone 4). Showroom 3D immersif : configurez votre Kora GT, découvrez ses performances et réservez un essai."
+    />
+    <meta name="theme-color" content="#050f0e" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061513'/%3E%3Cpath d='M5 21c4-6 7-6 11 0s7 6 11 0' fill='none' stroke='%23d4a85a' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='9' r='2.6' fill='%23d4a85a'/%3E%3C/svg%3E" />
+    <meta property="og:title" content="Lagune Motors — Showroom 3D à Abidjan" />
+    <meta property="og:description" content="Configurez la Kora GT dans un showroom 3D immersif. Projet de démonstration." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Manrope:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <p class="loader-brand">Lagune <em>Motors</em></p>
+        <p class="loader-pct"><span id="loader-num">0</span><small>%</small></p>
+        <div class="loader-bar"><i id="loader-fill"></i></div>
+        <p class="loader-note">Allumage du showroom</p>
+      </div>
+    </div>
+
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="vignette-cinema" aria-hidden="true"></div>
+
+    <div id="hotspots" aria-label="Points d’intérêt de la voiture"></div>
+    <aside id="spec-card" class="spec-card" hidden aria-live="polite">
+      <button class="spec-close" type="button" aria-label="Fermer la fiche">×</button>
+      <p class="spec-kicker" id="spec-kicker"></p>
+      <h3 id="spec-title"></h3>
+      <p id="spec-text"></p>
+      <dl id="spec-list"></dl>
+    </aside>
+
+    <header class="nav" id="nav">
+      <a class="nav-logo" href="#hero" aria-label="Lagune Motors, accueil">
+        <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
+          <path d="M3 27c6 0 7-8 13-8s7 8 13 8 6-6 8-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M3 33c6 0 7-8 13-8s7 8 13 8 6-6 8-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".45" />
+          <circle cx="29" cy="10" r="3.4" fill="currentColor" />
+        </svg>
+        <span>Lagune <em>Motors</em></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#design">Design</a>
+        <a href="#performance">Performance</a>
+        <a href="#configurateur">Configurateur</a>
+        <a href="#essai">Essai</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="nav-cta" href="#essai">Réserver un essai</a>
+    </header>
+
+    <ol class="dots" id="dots" aria-hidden="true">
+      <li data-i="0"></li><li data-i="1"></li><li data-i="2"></li><li data-i="3"></li><li data-i="4"></li><li data-i="5"></li>
+    </ol>
+
+    <div class="hint" id="hint" aria-hidden="true"><span class="hint-icon"></span><span id="hint-text">Glissez pour tourner autour de la voiture</span></div>
+
+    <main id="content">
+      <!-- 01 HERO -->
+      <section class="sec sec-hero" id="hero" data-i="0">
+        <div class="hero-top">
+          <p class="eyebrow reveal">Concessionnaire premium · Zone 4, Abidjan</p>
+          <h1 class="hero-title" aria-label="Lagune Motors">
+            <span class="split" data-split>Lagune</span>
+            <span class="split it" data-split>Motors</span>
+          </h1>
+        </div>
+        <div class="hero-bottom">
+          <p class="lede reveal">
+            La <strong>Kora GT</strong> : le grand tourisme pensé pour la lagune. Un showroom à découvrir comme on conduit, au toucher.
+          </p>
+          <div class="hero-cta reveal">
+            <a class="btn btn-solid" href="#configurateur">Configurer la Kora GT</a>
+            <a class="btn btn-line" href="#essai">Réserver un essai</a>
+          </div>
+          <a class="scroll-cue reveal" href="#design" aria-label="Faire défiler"><span></span>Défiler</a>
+        </div>
+      </section>
+
+      <!-- 02 DESIGN -->
+      <section class="sec sec-design" id="design" data-i="1">
+        <div class="panel panel-left">
+          <p class="eyebrow">01 — Design</p>
+          <h2>Une ligne, <em>tracée d’un seul souffle</em></h2>
+          <p>
+            Capot long, habitacle reculé, hanches tendues : la Kora GT s’inspire de la pirogue lagunaire, fine à l’avant, puissante au centre, légère à l’arrière. Chaque surface a été sculptée à la main avant d’être validée en soufflerie.
+          </p>
+          <ul class="facts">
+            <li><b>0,29</b><span>Cx aérodynamique</span></li>
+            <li><b>4,36 m</b><span>Longueur</span></li>
+            <li><b>1,15 m</b><span>Hauteur</span></li>
+          </ul>
+          <p class="tip"><span class="pulse"></span>Touchez les points sur la voiture pour explorer.</p>
+        </div>
+      </section>
+
+      <!-- 03 PERFORMANCE -->
+      <section class="sec sec-perf" id="performance" data-i="2">
+        <div class="panel panel-right">
+          <p class="eyebrow">02 — Performance</p>
+          <h2>Le calme <em>avant la vitesse</em></h2>
+          <p>
+            Un V8 biturbo de 4,0 litres, une boîte à double embrayage et une propulsion calibrée sur le circuit de Grand-Bassam. Puissance totale, silence à l’intérieur.
+          </p>
+          <div class="stats">
+            <div class="stat"><span class="num" data-count="612" data-dec="0">0</span><span class="unit">ch</span><p>Puissance maximale</p><i class="bar"><b style="--v:.82"></b></i></div>
+            <div class="stat"><span class="num" data-count="3.4" data-dec="1">0</span><span class="unit">s</span><p>0 à 100 km/h</p><i class="bar"><b style="--v:.9"></b></i></div>
+            <div class="stat"><span class="num" data-count="310" data-dec="0">0</span><span class="unit">km/h</span><p>Vitesse maximale</p><i class="bar"><b style="--v:.78"></b></i></div>
+            <div class="stat"><span class="num" data-count="780" data-dec="0">0</span><span class="unit">N·m</span><p>Couple maximal</p><i class="bar"><b style="--v:.86"></b></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 CONFIGURATEUR -->
+      <section class="sec sec-config" id="configurateur" data-i="3">
+        <div class="panel cfg" id="cfg">
+          <p class="eyebrow">03 — Configurateur</p>
+          <h2>Votre Kora GT, <em>en direct</em></h2>
+
+          <div class="cfg-group">
+            <div class="cfg-head"><span>Peinture</span><b id="paint-name">Vert Lagune</b></div>
+            <div class="swatches" id="paints" role="radiogroup" aria-label="Couleur de la carrosserie"></div>
+          </div>
+          <div class="cfg-group">
+            <div class="cfg-head"><span>Jantes</span><b id="rim-name">Chrome poli</b></div>
+            <div class="chips" id="rims" role="radiogroup" aria-label="Finition des jantes"></div>
+          </div>
+          <div class="cfg-group">
+            <div class="cfg-head"><span>Sellerie</span><b id="seat-name">Cognac</b></div>
+            <div class="swatches small" id="seats" role="radiogroup" aria-label="Couleur de la sellerie"></div>
+          </div>
+          <div class="cfg-group cfg-toggles">
+            <div class="seg" id="view-seg" role="group" aria-label="Point de vue">
+              <button type="button" data-view="ext" class="on">Extérieur</button>
+              <button type="button" data-view="int">Intérieur</button>
+            </div>
+            <button type="button" class="toggle" id="t-lights" aria-pressed="false"><i></i>Phares</button>
+            <button type="button" class="toggle" id="t-doors" aria-pressed="false"><i></i>Portes</button>
+          </div>
+          <div class="cfg-total">
+            <div>
+              <span>Estimation TTC</span>
+              <b id="price">68 500 000 FCFA</b>
+            </div>
+            <a class="btn btn-solid" href="#essai" id="cfg-go">Essayer cette configuration</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 ESSAI -->
+      <section class="sec sec-essai" id="essai" data-i="4">
+        <div class="panel panel-left form-panel">
+          <p class="eyebrow">04 — Essai</p>
+          <h2>Prenez le volant, <em>sans engagement</em></h2>
+          <p class="sub">Réservez 45 minutes avec un conseiller, sur route ou sur le circuit de Grand-Bassam.</p>
+          <form id="essai-form" novalidate>
+            <div class="row2">
+              <label>Nom complet<input name="nom" type="text" autocomplete="name" required placeholder="Awa Koné" /></label>
+              <label>Téléphone<input name="tel" type="tel" autocomplete="tel" required placeholder="+225 07 00 00 00 00" /></label>
+            </div>
+            <div class="row2">
+              <label>Date souhaitée<input name="date" type="date" required /></label>
+              <label>Créneau
+                <select name="creneau" required>
+                  <option value="">Choisir…</option>
+                  <option>09 h 00</option><option>11 h 00</option><option>14 h 00</option><option>16 h 30</option>
+                </select>
+              </label>
+            </div>
+            <label>Type d’essai
+              <select name="type">
+                <option>Route · 45 min</option>
+                <option>Circuit de Grand-Bassam · 60 min</option>
+                <option>Livraison à domicile (Cocody, Marcory)</option>
+              </select>
+            </label>
+            <p class="cfg-recap" id="cfg-recap">Configuration : Vert Lagune · Jantes chrome poli · Sellerie cognac</p>
+            <button class="btn btn-solid" type="submit">Envoyer ma demande</button>
+            <p class="form-note">Démonstration : aucune donnée n’est envoyée ni conservée.</p>
+          </form>
+          <div class="form-ok" id="form-ok" hidden role="status">
+            <p class="eyebrow">Demande enregistrée</p>
+            <h3 id="ok-title">Merci !</h3>
+            <p id="ok-text"></p>
+            <button class="btn btn-line" type="button" id="ok-reset">Nouvelle demande</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 CONTACT -->
+      <section class="sec sec-contact" id="contact" data-i="5">
+        <div class="contact-wrap">
+          <p class="eyebrow">05 — Contact</p>
+          <h2>Showroom <em>Zone 4</em></h2>
+          <div class="contact-grid">
+            <div>
+              <h4>Adresse</h4>
+              <p>Rue du Canal, Zone 4<br />Marcory, Abidjan<br />Côte d’Ivoire</p>
+            </div>
+            <div>
+              <h4>Horaires</h4>
+              <p>Lundi – samedi · 8 h 30 – 19 h<br />Dimanche sur rendez-vous</p>
+            </div>
+            <div>
+              <h4>Parlons-en</h4>
+              <p><a href="tel:+2250700000000">+225 07 00 00 00 00</a><br /><a href="mailto:contact@lagune-motors.example">contact@lagune-motors.example</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="foot-main">
+        <a href="https://root-225.github.io/" target="_blank" rel="noopener">Projet de démonstration — conçu par root225r01</a>
+      </p>
+      <p class="foot-credits">
+        Crédits 3D · Modèle « Car Concept » : Eric Chadwick, © Darmstadt Graphics Group, licence
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+        (d’après un modèle du domaine public de Unity Fan),
+        <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">glTF Sample Assets</a>,
+        logos retirés · HDRI « Ferndale Studio 03 » : Dimitrios Savva &amp; Greg Zaal, CC0,
+        <a href="https://polyhaven.com/a/ferndale_studio_03" target="_blank" rel="noopener">Poly Haven</a>
+        · Texture « Granite Tile » : Charlotte Baglioni, CC0,
+        <a href="https://polyhaven.com/a/granite_tile" target="_blank" rel="noopener">Poly Haven</a>.
+        Lagune Motors et la Kora GT sont des marques fictives.
+      </p>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

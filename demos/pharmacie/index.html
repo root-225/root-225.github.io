@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pharmacie Lumière — Pharmacie moderne à Riviera, Abidjan</title>
+  <meta name="description" content="Pharmacie Lumière, pharmacie moderne à la Riviera (Abidjan) : conseils, ordonnances en ligne, parapharmacie, livraison et pharmacie de garde. Site de démonstration immersif 3D." />
+  <meta name="theme-color" content="#d6efe4" />
+  <meta property="og:title" content="Pharmacie Lumière — Riviera, Abidjan" />
+  <meta property="og:description" content="Démo immersive 3D : capsules, produits interactifs et pharmacie de garde en temps réel." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b9a68'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Pharmacy","name":"Pharmacie Lumière (démo)","address":{"@type":"PostalAddress","streetAddress":"Boulevard des Jardins, Riviera Palmeraie","addressLocality":"Abidjan","addressCountry":"CI"},"telephone":"+225 07 00 00 00 00","openingHours":["Mo-Fr 08:00-20:30","Sa 08:30-20:00","Su 09:00-13:00"]}
+  </script>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="vig" aria-hidden="true"></div>
+
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader__mark" aria-hidden="true"><span></span><span></span></div>
+    <p class="loader__name">Pharmacie <em>Lumière</em></p>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <p class="loader__pct"><span id="loaderPct">0</span> %</p>
+  </div>
+
+  <header class="top" id="top">
+    <a class="brand" href="#hero" aria-label="Pharmacie Lumière — accueil">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">Pharmacie <em>Lumière</em></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#services">Services</a>
+      <a href="#produits">Produits</a>
+      <a href="#conseils">Conseils</a>
+      <a href="#horaires">Horaires &amp; garde</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="pill" id="statusPill" href="#horaires" aria-live="polite"><i></i><span id="statusPillText">—</span></a>
+  </header>
+
+  <nav class="dots" id="dots" aria-label="Sections">
+    <button data-go="hero" aria-label="Accueil"><span>Accueil</span></button>
+    <button data-go="services" aria-label="Services"><span>Services</span></button>
+    <button data-go="produits" aria-label="Produits"><span>Produits</span></button>
+    <button data-go="conseils" aria-label="Conseils"><span>Conseils</span></button>
+    <button data-go="horaires" aria-label="Horaires et garde"><span>Garde</span></button>
+    <button data-go="contact" aria-label="Contact"><span>Contact</span></button>
+  </nav>
+
+  <div id="pins" aria-label="Produits du carrousel"></div>
+
+  <main id="story">
+    <!-- 1. HERO -->
+    <section id="hero" class="sec" data-i="0" aria-labelledby="h-hero">
+      <div class="panel panel--left">
+        <div class="col">
+          <p class="eyebrow" data-reveal>Pharmacie · Riviera, Abidjan</p>
+          <h1 id="h-hero" class="title" aria-label="Pharmacie Lumière" data-reveal data-nogate>
+            <span class="ln"><span class="wd"><span>Pharmacie</span></span></span>
+            <span class="ln"><span class="wd"><em>Lumière</em></span></span>
+          </h1>
+          <p class="lead" data-reveal data-d="0.25">La santé, en pleine lumière. Conseils du pharmacien, ordonnances en ligne, parapharmacie et livraison — un comptoir moderne au cœur de la Riviera.</p>
+          <div class="cta-row" data-reveal data-d="0.4">
+            <a class="btn btn--solid" href="#services" data-go="services">Découvrir nos services</a>
+            <a class="btn btn--ghost" href="#horaires" data-go="horaires"><i class="dot"></i> Pharmacie de garde</a>
+          </div>
+        </div>
+        <div class="scrollhint" data-reveal data-d="0.5" aria-hidden="true"><span>Défiler</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 2. SERVICES -->
+    <section id="services" class="sec" data-i="1" aria-labelledby="h-serv">
+      <div class="panel panel--right">
+        <div class="col col--wide">
+          <p class="eyebrow" data-reveal>Nos services</p>
+          <h2 id="h-serv" data-reveal data-d="0.1">Des soins simples,<br /><em>un service précis.</em></h2>
+          <div class="svc">
+            <article class="svc__card svc__card--main glass" data-reveal data-d="0.2" style="--ry:-50deg">
+              <header>
+                <span class="ico" aria-hidden="true">℞</span>
+                <div>
+                  <h3>Ordonnance en ligne</h3>
+                  <p>Envoyez la photo de votre ordonnance : nous préparons, vous passez (ou on livre).</p>
+                </div>
+              </header>
+              <label class="drop" id="drop" tabindex="0">
+                <input type="file" id="rx" accept="image/*,application/pdf" hidden />
+                <span class="drop__idle"><b>Déposer ma photo d’ordonnance</b><small>ou cliquer pour choisir · démo : aucun fichier n’est envoyé</small></span>
+                <span class="drop__busy" hidden><b id="rxName">ordonnance.jpg</b><span class="bar"><i id="rxBar"></i></span><small id="rxMsg">Analyse en cours…</small></span>
+              </label>
+            </article>
+            <article class="svc__card glass" data-reveal data-d="0.35" style="--ry:55deg">
+              <span class="ico" aria-hidden="true">✚</span>
+              <h3>Conseils du pharmacien</h3>
+              <p>Posologie, interactions, bon usage : un échange confidentiel au comptoir ou sur WhatsApp.</p>
+            </article>
+            <article class="svc__card glass" data-reveal data-d="0.45" style="--ry:-55deg">
+              <span class="ico" aria-hidden="true">❋</span>
+              <h3>Parapharmacie</h3>
+              <p>Dermo-cosmétique, bébé &amp; maternité, hygiène et nutrition sélectionnés avec soin.</p>
+            </article>
+            <article class="svc__card glass" data-reveal data-d="0.55" style="--ry:55deg">
+              <span class="ico" aria-hidden="true">➜</span>
+              <h3>Livraison à domicile</h3>
+              <p>Riviera, Cocody, Marcory : livraison en moins d’une heure. Paiement Mobile Money ou à la livraison.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PRODUITS -->
+    <section id="produits" class="sec" data-i="2" aria-labelledby="h-prod">
+      <div class="panel panel--left">
+        <div class="col">
+          <p class="eyebrow" data-reveal>Produits</p>
+          <h2 id="h-prod" data-reveal data-d="0.1">À portée<br /><em>de main.</em></h2>
+          <div class="pcard glass" id="pcard" data-reveal data-d="0.25" aria-live="polite">
+            <div class="pcard__empty" id="pcEmpty">
+              <p>Faites glisser le carrousel pour le faire tourner, puis touchez un produit pour découvrir sa fiche et le conseil du pharmacien.</p>
+              <div class="pcard__nav"><button class="btn btn--ghost btn--sm" id="pcFirst">Voir un produit</button></div>
+            </div>
+            <div class="pcard__full" id="pcFull" hidden>
+              <p class="chip" id="pcCat">Catégorie</p>
+              <h3 id="pcName">Produit</h3>
+              <p class="pcard__desc" id="pcDesc"></p>
+              <div class="tipbox"><b>Le conseil du pharmacien</b><p id="pcTip"></p></div>
+              <div class="pcard__meta"><strong id="pcPrice">0 FCFA</strong><span id="pcStock" class="stock">En stock</span></div>
+              <div class="pcard__nav">
+                <button class="btn btn--ghost btn--sm" id="pcPrev" aria-label="Produit précédent">←</button>
+                <button class="btn btn--ghost btn--sm" id="pcNext" aria-label="Produit suivant">→</button>
+                <button class="btn btn--solid btn--sm" id="pcClose">Fermer</button>
+              </div>
+              <p class="fine">Informations à titre indicatif — demandez toujours l’avis de votre pharmacien.</p>
+            </div>
+          </div>
+        </div>
+        <div class="hint" id="dragHint" data-reveal data-d="0.5" aria-hidden="true"><span>↔</span> Faites glisser pour tourner · touchez un produit</div>
+      </div>
+      <ul class="sr-only" aria-label="Liste des produits">
+        <li>Vitamine C 1000 — comprimés effervescents</li><li>Sirop gorge &amp; toux</li><li>Gouttes oculaires</li><li>Crème solaire SPF 50+</li><li>Gel hydroalcoolique</li><li>Répulsif anti-moustiques</li><li>Sels de réhydratation</li><li>Baume réparateur</li>
+      </ul>
+    </section>
+
+    <!-- 4. CONSEILS -->
+    <section id="conseils" class="sec" data-i="3" aria-labelledby="h-tips">
+      <div class="panel panel--right">
+        <div class="col col--wide">
+          <p class="eyebrow" data-reveal>Conseils santé</p>
+          <h2 id="h-tips" data-reveal data-d="0.1">Mieux vaut<br /><em>prévenir.</em></h2>
+          <div class="tabs" role="tablist" aria-label="Thèmes de conseils" data-reveal data-d="0.2" id="tipTabs"></div>
+          <article class="tip glass" data-reveal data-d="0.3" id="tipCard" aria-live="polite">
+            <h3 id="tipTitle"></h3>
+            <ul id="tipList"></ul>
+            <p class="fine">Conseils généraux — ils ne remplacent pas une consultation médicale.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HORAIRES & GARDE -->
+    <section id="horaires" class="sec" data-i="4" aria-labelledby="h-hours">
+      <div class="panel panel--left">
+        <div class="col">
+          <p class="eyebrow" data-reveal>Horaires &amp; garde</p>
+          <h2 id="h-hours" data-reveal data-d="0.1">Ouverts quand<br /><em>vous en avez besoin.</em></h2>
+          <div class="gard glass" data-reveal data-d="0.25" id="gard">
+            <div class="gard__top">
+              <div>
+                <p class="gard__label">Statut en direct · Abidjan</p>
+                <p class="gard__state" id="gState">—</p>
+                <p class="gard__sub" id="gSub">—</p>
+              </div>
+              <div class="gard__clock" id="gClock" aria-label="Heure à Abidjan">--:--</div>
+            </div>
+            <div class="gard__badge" id="gBadge" hidden><i></i><span id="gBadgeText"></span></div>
+            <table class="hours" id="hoursTable"><caption class="sr-only">Horaires d’ouverture</caption><tbody></tbody></table>
+            <div class="rota" id="rota" aria-label="Calendrier des gardes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT -->
+    <section id="contact" class="sec sec--last" data-i="5" aria-labelledby="h-contact">
+      <div class="panel panel--split">
+        <div class="col">
+          <p class="eyebrow" data-reveal>Contact</p>
+          <h2 id="h-contact" data-reveal data-d="0.1">Passez nous voir,<br /><em>ou écrivez-nous.</em></h2>
+          <ul class="contact-list" data-reveal data-d="0.2">
+            <li><b>Adresse</b><span>Boulevard des Jardins, Riviera Palmeraie, Abidjan <small>(adresse fictive)</small></span></li>
+            <li><b>Téléphone</b><a href="tel:+2250700000000">+225 07 00 00 00 00</a></li>
+            <li><b>WhatsApp</b><a href="#contact">+225 07 00 00 00 00</a></li>
+          </ul>
+          <div class="cta-row m-only" data-reveal data-d="0.3"><a class="btn btn--solid" href="tel:+2250700000000">Appeler</a><a class="btn btn--ghost" href="#contact">WhatsApp</a></div>
+          <form class="cform glass" id="cform" data-reveal data-d="0.3" novalidate>
+            <div class="row"><label>Nom<input name="nom" autocomplete="name" placeholder="Votre nom" /></label><label>Téléphone<input name="tel" inputmode="tel" autocomplete="tel" placeholder="+225 …" /></label></div>
+            <label>Message<textarea name="msg" rows="2" placeholder="Une question, une ordonnance à préparer ?"></textarea></label>
+            <div class="row row--end"><button class="btn btn--solid" type="submit">Envoyer le message</button><span class="fine" id="cMsg" role="status">Démo — le message n’est pas envoyé.</span></div>
+          </form>
+        </div>
+        <aside class="mapcard glass" data-reveal data-d="0.35" style="--ry:-40deg" aria-label="Plan d’accès à la pharmacie">
+          <svg viewBox="0 0 420 320" role="img" aria-label="Plan stylisé du quartier Riviera">
+            <rect width="420" height="320" rx="18" fill="#e6f5ee" />
+            <g fill="none" stroke="#fff" stroke-linecap="round">
+              <path d="M-10 230 C80 200 150 240 240 200 S380 150 440 170" stroke-width="22" />
+              <path d="M60 -10 C80 90 130 130 120 220 S160 300 170 340" stroke-width="16" />
+              <path d="M300 -10 C290 80 320 150 280 230 S300 300 330 340" stroke-width="14" />
+              <path d="M-10 90 C100 110 200 70 440 100" stroke-width="12" />
+            </g>
+            <g fill="none" stroke="#cfe9dc" stroke-width="3" stroke-linecap="round"><path d="M-10 300 C100 280 200 300 440 270"/><path d="M200 -10 C210 80 190 140 215 340"/></g>
+            <path d="M0 40 C60 20 110 50 160 20 L160 -10 L0 -10Z" fill="#b9e3cf" opacity=".7" />
+            <circle cx="238" cy="162" r="46" fill="#1b9a68" opacity=".14" class="ping" />
+            <g transform="translate(238 150)"><path d="M0 28C-16 8-22 -2-22 -12a22 22 0 0 1 44 0c0 10-6 20-22 40z" fill="#1b9a68" /><path d="M-4-22h8v8h8v8h-8v8h-8v-8h-8v-8h8z" transform="translate(0 6)" fill="#fff" /></g>
+            <text x="262" y="156" font-family="Manrope, sans-serif" font-weight="700" font-size="13" fill="#0d2b24">Pharmacie Lumière</text>
+            <text x="30" y="270" font-family="Manrope, sans-serif" font-size="11" fill="#4a6b61">Riviera Palmeraie</text>
+            <text x="330" y="60" font-family="Manrope, sans-serif" font-size="11" fill="#4a6b61">Cocody</text>
+          </svg>
+          <p class="fine">Plan illustratif — adresse fictive. <a href="https://www.openstreetmap.org/search?query=Riviera%20Palmeraie%20Abidjan" target="_blank" rel="noopener">Voir le quartier sur OpenStreetMap ↗</a></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot">
+    <p class="foot__main">Projet de démonstration — conçu par <a href="https://root-225.github.io/" target="_blank" rel="noopener">root225r01</a> · Marque et produits fictifs, aucun conseil médical réel.</p>
+    <p class="foot__credits">Crédits : HDRI « Monochrome Studio 03 » — Grzegorz Wronkowski, CC0 (<a href="https://polyhaven.com/a/monochrome_studio_03" target="_blank" rel="noopener">Poly Haven</a>) · Texture « Marble 01 » — Rob Tuytel, CC0 (<a href="https://polyhaven.com/a/marble_01" target="_blank" rel="noopener">Poly Haven</a>) · Texture « White Oak Veneer » — Jenelle van Heerden, CC0 (<a href="https://polyhaven.com/a/white_oak_veneer" target="_blank" rel="noopener">Poly Haven</a>) · Modèles 3D procéduraux · three.js (MIT) · GSAP · Lenis · polices Fraunces &amp; Manrope (SIL OFL).</p>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

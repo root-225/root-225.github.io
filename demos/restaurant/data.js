@@ -1,0 +1,58 @@
+export const DISHES = [
+  {
+    id: 'attieke',
+    kicker: 'Signature',
+    name: 'Attiéké, poisson braisé',
+    price: 6500,
+    desc: 'Semoule de manioc vapeur, tilapia braisé au charbon de bois, oignons rouges, tomates et piment frais.',
+    ingredients: ['Attiéké de Dabou', 'Tilapia du lac', 'Oignons rouges', 'Tomates', 'Piment habanero', 'Citron vert', 'Huile de palme'],
+    meta: { Allergènes: 'Poisson', Piment: 'Moyen', Cuisson: 'Charbon de bois', Accord: 'Bissap glacé' },
+  },
+  {
+    id: 'kedjenou',
+    kicker: 'Mijoté en canari',
+    name: 'Kédjenou de poulet',
+    price: 7500,
+    desc: 'Poulet fermier étouffé trois heures sans eau dans son canari d’argile, gingembre, ail et piment scotch bonnet.',
+    ingredients: ['Poulet fermier', 'Gingembre', 'Ail', 'Oignons', 'Aubergines africaines', 'Piment scotch bonnet', 'Tomates'],
+    meta: { Allergènes: 'Aucun majeur', Piment: 'Fort', Cuisson: '3 h à l’étouffée', Accord: 'Attiéké ou riz blanc' },
+  },
+  {
+    id: 'alloco',
+    kicker: 'Rue d’Abidjan',
+    name: 'Alloco, sauce pimentée',
+    price: 4500,
+    desc: 'Plantain mûr frit à l’huile de palme, croustillant et fondant, servi avec une sauce tomate-oignon relevée.',
+    ingredients: ['Plantain mûr', 'Huile de palme', 'Oignons', 'Tomates', 'Piment', 'Gingembre', 'Citron vert'],
+    meta: { Allergènes: 'Aucun majeur', Piment: 'Doux à moyen', Cuisson: 'Friture minute', Accord: 'Poisson braisé' },
+  },
+  {
+    id: 'salade',
+    kicker: 'Fraîcheur',
+    name: 'Salade d’Abidjan',
+    price: 5000,
+    desc: 'Avocat de Man, litchi, grenade et menthe, vinaigrette au citron vert et gingembre. Légère comme une brise lagunaire.',
+    ingredients: ['Avocat', 'Litchi', 'Grenade', 'Menthe', 'Citron vert', 'Gingembre', 'Huile d’arachide'],
+    meta: { Allergènes: 'Arachide', Piment: 'Aucun', Cuisson: 'Cru', Accord: 'Jus de gingembre' },
+  },
+  {
+    id: 'fondant',
+    kicker: 'Cacao de Côte d’Ivoire',
+    name: 'Fondant chocolat & fruits rouges',
+    price: 3500,
+    desc: 'Cœur coulant au cacao de San-Pédro, fraises, framboises et poudre de cacao. Servi tiède.',
+    ingredients: ['Cacao 70 %', 'Beurre', 'Œufs', 'Fraises', 'Framboises', 'Menthe', 'Fleur de sel'],
+    meta: { Allergènes: 'Œufs, gluten, lait', Piment: 'Aucun', Cuisson: 'Minute, 9 min', Accord: 'Café de Man' },
+  },
+  {
+    id: 'carotte',
+    kicker: 'Douceur',
+    name: 'Gâteau carotte-gingembre',
+    price: 3000,
+    desc: 'Gâteau moelleux aux carottes et gingembre confit, crème de coco, copeaux de noix de coco grillés.',
+    ingredients: ['Carottes', 'Gingembre confit', 'Noix de coco', 'Cannelle', 'Noix', 'Sucre de canne', 'Œufs'],
+    meta: { Allergènes: 'Œufs, gluten, fruits à coque', Piment: 'Aucun', Cuisson: 'Four doux', Accord: 'Thé au gingembre' },
+  },
+]
+
+export const fcfa = (n) => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' FCFA'

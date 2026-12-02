@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Atelier 225 — Garage mécanique & performance à Yopougon, Abidjan</title>
+    <meta name="description" content="Atelier 225 : vidange, freinage, diagnostic électronique, climatisation et carrosserie à Yopougon, Abidjan. Site de démonstration immersif en 3D." />
+    <meta name="theme-color" content="#0c0c0d" />
+    <meta property="og:title" content="Atelier 225 — Garage & performance, Abidjan" />
+    <meta property="og:description" content="Vue éclatée 3D d'un ensemble roue-frein, diagnostic électronique et prise de rendez-vous. Projet de démonstration." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0c0d'/%3E%3Cpath d='M6 22 16 8l10 14z' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="grade" aria-hidden="true"></div>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <div class="loader-mark">ATELIER <b>225</b></div>
+        <div class="loader-bar"><i id="loader-fill"></i></div>
+        <div class="loader-meta"><span>Mise en route de l'atelier</span><span id="loader-pct">0%</span></div>
+      </div>
+      <div class="loader-tape" aria-hidden="true"></div>
+    </div>
+
+    <header class="nav" id="nav">
+      <a class="logo" href="#hero" data-go="hero" aria-label="Atelier 225, accueil"><span class="logo-mark"></span>ATELIER <b>225</b></a>
+      <nav aria-label="Navigation principale">
+        <a href="#services" data-go="services">Services</a>
+        <a href="#diagnostic" data-go="diagnostic">Diagnostic</a>
+        <a href="#explode" data-go="explode">Vue éclatée</a>
+        <a href="#avis" data-go="avis">Avis</a>
+        <a href="#rdv" data-go="rdv">Rendez-vous</a>
+        <a href="#contact" data-go="contact">Contact</a>
+      </nav>
+      <a class="btn btn-sm" href="#rdv" data-go="rdv">Prendre RDV</a>
+    </header>
+
+    <ol class="rail" id="rail" aria-hidden="true">
+      <li data-rail="hero"></li>
+      <li data-rail="services"></li>
+      <li data-rail="diagnostic"></li>
+      <li data-rail="explode"></li>
+      <li data-rail="avis"></li>
+      <li data-rail="rdv"></li>
+      <li data-rail="contact"></li>
+    </ol>
+
+    <div class="drag-hint" id="drag-hint" aria-hidden="true"><i></i><span>Glissez pour tourner</span></div>
+
+    <!-- hotspot labels over the exploded view -->
+    <div class="labels" id="labels"></div>
+
+    <aside class="infocard" id="infocard" aria-live="polite" hidden>
+      <button class="x" id="info-close" aria-label="Fermer">×</button>
+      <div class="ic-n" id="ic-n"></div>
+      <h3 id="ic-title"></h3>
+      <p id="ic-text"></p>
+      <div class="ic-price"><span>à partir de</span><b id="ic-price"></b><em>FCFA</em></div>
+      <div class="ic-unit" id="ic-unit"></div>
+      <a class="btn btn-sm" href="#rdv" data-go="rdv" data-prefill="freinage">Demander ce service</a>
+    </aside>
+
+    <main id="main">
+      <!-- 00 HERO -->
+      <section id="hero" class="sec sec-hero" data-section="hero">
+        <div class="wrap">
+          <p class="eyebrow reveal">Garage &amp; performance · Yopougon — Abidjan</p>
+          <h1 class="mega" id="h1" aria-label="Atelier 225">
+            <span class="line"><span class="split">ATELIER</span></span>
+            <span class="line"><span class="split orange">225</span></span>
+          </h1>
+          <p class="lead reveal">Entretien, freinage, diagnostic électronique, climatisation et carrosserie. Un devis clair avant chaque intervention, des pièces contrôlées, et votre voiture rendue comme elle doit l'être.</p>
+          <div class="cta-row reveal">
+            <a class="btn" href="#rdv" data-go="rdv">Prendre rendez-vous</a>
+            <a class="btn btn-ghost" href="#services" data-go="services">Découvrir l'atelier</a>
+          </div>
+          <ul class="stats reveal">
+            <li><b>12</b><span>ans d'atelier</span></li>
+            <li><b>4 800+</b><span>véhicules pris en charge</span></li>
+            <li><b>6 mois</b><span>garantie pièces &amp; main-d'œuvre</span></li>
+          </ul>
+        </div>
+        <div class="scroll-hint reveal" aria-hidden="true"><span>Défiler</span><i></i></div>
+      </section>
+
+      <!-- 01 SERVICES -->
+      <section id="services" class="sec sec-services" data-section="services">
+        <div class="wrap">
+          <p class="kicker"><span>01</span> Nos services</p>
+          <h2>Cinq métiers, <em>un seul atelier.</em></h2>
+          <div class="panel service-panel">
+            <div class="chips" role="tablist" aria-label="Choisir un service" id="chips"></div>
+            <div class="svc" id="svc" role="tabpanel" aria-live="polite">
+              <div class="svc-head"><span class="svc-n" id="svc-n"></span><h3 id="svc-name"></h3></div>
+              <p id="svc-text"></p>
+              <ul id="svc-items"></ul>
+              <div class="svc-foot">
+                <div class="price"><span>à partir de</span><b id="svc-price"></b><em>FCFA</em></div>
+                <div class="svc-time"><span>Durée</span><b id="svc-time"></b></div>
+                <a class="btn btn-sm" href="#rdv" data-go="rdv" id="svc-cta">Réserver ce service</a>
+              </div>
+            </div>
+          </div>
+          <p class="hint">Choisissez un service : la caméra se place sur le poste de travail correspondant.</p>
+        </div>
+      </section>
+
+      <!-- 02 DIAGNOSTIC -->
+      <section id="diagnostic" class="sec sec-diag" data-section="diagnostic">
+        <div class="wrap">
+          <p class="kicker"><span>02</span> Diagnostic électronique</p>
+          <h2>On lit. On mesure. <em>On explique.</em></h2>
+          <p class="lead">Avant toute réparation, la valise multimarque interroge les calculateurs et les capteurs de la roue au moteur. Vous voyez les mesures, on vous dit ce qui est urgent et ce qui peut attendre.</p>
+          <div class="panel hud" id="hud">
+            <div class="hud-top"><span class="dot"></span><span>SCAN EN COURS</span><b id="hud-pct">0%</b></div>
+            <div class="hud-bar"><i id="hud-fill"></i></div>
+            <ul class="hud-list" id="hud-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 EXPLODED VIEW -->
+      <section id="explode" class="sec sec-explode" data-section="explode">
+        <div class="sticky">
+          <div class="wrap">
+            <p class="kicker"><span>03</span> Vue éclatée</p>
+            <h2>Chaque pièce, <em>chaque prix.</em></h2>
+            <p class="lead small">Faites défiler pour éclater l'ensemble roue-frein. Glissez pour le faire pivoter, touchez une pièce pour connaître l'intervention et son tarif.</p>
+            <div class="explode-meter" aria-hidden="true"><span>Éclaté</span><div><i id="ex-fill"></i></div><b id="ex-pct">0%</b></div>
+            <ul class="legend" id="legend" aria-label="Pièces de la vue éclatée"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 AVIS -->
+      <section id="avis" class="sec sec-avis" data-section="avis">
+        <div class="wrap">
+          <p class="kicker"><span>04</span> Avis clients</p>
+          <h2>Ils sont repartis <em>rassurés.</em></h2>
+          <div class="score"><b>4,9</b><span>/5</span><div class="stars" aria-hidden="true">★★★★★</div><small>312 avis vérifiés (données de démonstration)</small></div>
+          <div class="reviews" id="reviews"></div>
+        </div>
+      </section>
+
+      <!-- 05 RDV -->
+      <section id="rdv" class="sec sec-rdv" data-section="rdv">
+        <div class="wrap">
+          <p class="kicker"><span>05</span> Rendez-vous</p>
+          <h2>Réservez votre <em>créneau.</em></h2>
+          <form class="panel form" id="booking" novalidate>
+            <div class="grid">
+              <label><span>Nom complet</span><input name="name" type="text" autocomplete="name" placeholder="Ex. Kouadio Armand" required /></label>
+              <label><span>Téléphone / WhatsApp</span><input name="tel" type="tel" autocomplete="tel" placeholder="+225 07 00 00 00 00" required /></label>
+              <label><span>Véhicule</span><input name="car" type="text" placeholder="Marque, modèle, année" required /></label>
+              <label><span>Service</span><select name="service" id="f-service" required></select></label>
+              <label><span>Date souhaitée</span><input name="date" type="date" id="f-date" required /></label>
+              <label><span>Créneau</span>
+                <select name="slot" required>
+                  <option value="">Choisir…</option>
+                  <option>Matin · 8h – 12h</option>
+                  <option>Après-midi · 13h – 17h</option>
+                </select>
+              </label>
+              <label class="full"><span>Le problème en quelques mots</span><textarea name="msg" rows="3" placeholder="Bruit au freinage, voyant moteur allumé…"></textarea></label>
+            </div>
+            <div class="form-foot">
+              <button class="btn" type="submit">Envoyer ma demande</button>
+              <p class="tiny">Démonstration : aucun message n'est envoyé, aucune donnée n'est conservée.</p>
+            </div>
+            <p class="form-err" id="form-err" role="alert" hidden></p>
+            <div class="form-ok" id="form-ok" hidden>
+              <b>Demande enregistrée</b>
+              <p id="form-ok-text"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 06 CONTACT -->
+      <section id="contact" class="sec sec-contact" data-section="contact">
+        <div class="wrap">
+          <p class="kicker"><span>06</span> Contact</p>
+          <h2>Passez à <em>l'atelier.</em></h2>
+          <div class="contact-grid">
+            <div class="panel">
+              <h4>Adresse</h4>
+              <p>Zone industrielle, Yopougon<br />Abidjan, Côte d'Ivoire</p>
+              <h4>Téléphone</h4>
+              <p><a href="tel:+2250700000000">+225 07 00 00 00 00</a></p>
+              <h4>Horaires</h4>
+              <p>Lundi – vendredi · 7h30 – 18h00<br />Samedi · 8h00 – 14h00</p>
+            </div>
+            <div class="panel map" aria-hidden="true">
+              <div class="map-grid"></div>
+              <span class="pin"></span>
+              <span class="map-label">Atelier 225</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-main">
+        <a href="https://root-225.github.io/" target="_blank" rel="noopener">Projet de démonstration — conçu par root225r01</a>
+      </div>
+      <div class="foot-credits">
+        <b>Crédits des assets (CC0, Poly Haven)</b>
+        <p>
+          HDRI « Auto Service » — Sergej Majboroda ·
+          Texture « Concrete Floor Worn 001 » — Dimitrios Savva &amp; Rico Cilliers ·
+          Modèles « Hanging Industrial Lamp » (Kuutti Siitonen), « Metal Toolbox » (Mateusz Sadek), « Oil Tin » (Niklas), « Tire Pump » (Garrison Gager) —
+          licence <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a> via
+          <a href="https://polyhaven.com" target="_blank" rel="noopener">polyhaven.com</a>. Ensemble roue-frein, panneau de carrosserie et outillage : modélisation procédurale en three.js.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

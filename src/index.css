@@ -278,3 +278,32 @@ h1.glitch::before, h1.glitch::after { white-space: pre-line; }
   .reveal { opacity: 1; transform: none; filter: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- 3D hover reticle ---------- */
+.reticle { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; }
+.reticle-ring {
+  position: absolute; width: 34px; height: 34px; left: -17px; top: -17px;
+  border: 1px solid #2be4f066; border-radius: 50%; transition: transform .25s, border-color .25s;
+  transform: scale(.4);
+}
+.reticle.on .reticle-ring { transform: scale(1); border-color: var(--color-orange); box-shadow: 0 0 14px #ff8a1f66; }
+.reticle-label {
+  position: absolute; left: 24px; top: 14px; white-space: nowrap;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #fff;
+  padding: .2rem .55rem; background: #04060bd9; border: 1px solid #ff8a1f88;
+}
+@media (hover: none) { .reticle { display: none; } }
+
+/* ---------- client demos ---------- */
+.demos { display: grid; gap: .55rem; margin-top: 1.2rem; }
+.demos a {
+  display: grid; gap: .1rem; padding: .8rem 1rem; border: 1px solid var(--color-line); background: #04080dcc;
+  transition: border-color .2s, transform .2s;
+}
+.demos a:hover { border-color: var(--color-orange); transform: translateX(4px); }
+.demos b { font-family: var(--font-display); font-size: 1.05rem; color: #fff; }
+.demos .muted { font-size: 12.5px; }
+.demo-sector { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-cyan); }
+.demo-go { font-size: 11px; color: var(--color-orange); letter-spacing: .1em; }
+.autoplay, .autoplay * { cursor: none !important; }
+.autoplay .reticle, .autoplay .hud-term { display: none; }

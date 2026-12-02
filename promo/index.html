@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Promo composer</title>
+    <!-- Dev-only page (not part of the build): composes TikTok videos around a recorded clip. -->
+  </head>
+  <body>
+    <video id="bg" muted playsinline preload="auto"></video>
+    <video id="clip" muted playsinline preload="auto"></video>
+    <div id="shade"></div>
+
+    <section id="hook">
+      <svg id="logo" viewBox="-4 -1 108 108" fill="none" stroke-linecap="square">
+        <circle cx="50" cy="53" r="50" pathLength="1" class="ring" />
+        <path pathLength="1" d="M20 18V70M80 18V70M20 18L50 83L80 18M20 70L50 29L80 70M20 89H80" />
+      </svg>
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+    </section>
+
+    <div id="badge"><span class="dot"></span><span id="badgeText"></span></div>
+    <div id="caps"></div>
+
+    <section id="cta">
+      <svg class="logo2" viewBox="-4 -1 108 108" fill="none" stroke-linecap="square">
+        <circle cx="50" cy="53" r="50" class="ring" />
+        <path d="M20 18V70M80 18V70M20 18L50 83L80 18M20 70L50 29L80 70M20 89H80" />
+      </svg>
+      <h2 id="ctaTitle"></h2>
+      <p id="ctaSub"></p>
+      <p class="url">root-225.github.io</p>
+      <p class="bio">Lien en bio · DM ouverts</p>
+    </section>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

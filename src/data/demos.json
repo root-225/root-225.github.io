@@ -1,0 +1,7 @@
+[
+  { "slug": "automobile", "brand": "Lagune Motors", "sector": "Automobile", "tagline": "Showroom 3D : configurateur de couleurs, rotation 360° et prise de rendez-vous d'essai." },
+  { "slug": "restaurant", "brand": "Maison Attiéké", "sector": "Restaurant", "tagline": "Carte interactive en 3D, ambiance chaleureuse et réservation en ligne." },
+  { "slug": "pharmacie", "brand": "Pharmacie Lumière", "sector": "Pharmacie", "tagline": "Produits en 3D, statut de garde en direct et services en ligne." },
+  { "slug": "garage", "brand": "Atelier 225", "sector": "Garage", "tagline": "Vue éclatée animée, diagnostic visuel et réservation d'atelier." },
+  { "slug": "immobilier", "brand": "Horizon Riviera", "sector": "Immobilier", "tagline": "Villa en 3D, mode jour/nuit, visite des pièces et biens filtrables." }
+]
