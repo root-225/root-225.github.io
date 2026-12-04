@@ -17,7 +17,7 @@ for (const id of ids.split(',')) {
     const el = document.getElementById(id)
     scrollTo(0, el.offsetTop + el.offsetHeight / 2 - innerHeight / 2)
   }, id)
-  await page.waitForTimeout(3200)
+  await page.waitForTimeout(+(process.env.WAIT ?? 3200))
   await page.mouse.move(+w * 0.72, +h * 0.45)
   await page.waitForTimeout(400)
   await page.screenshot({ path: `${out}-${id}.png` })

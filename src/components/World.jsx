@@ -32,7 +32,7 @@ const zoneZ = (i) => -i * GAP
 function makeLogo(scale = 1) {
   const g = new THREE.Group()
   // Polished chrome: reads as real metal under the room environment map.
-  const mat = new THREE.MeshStandardMaterial({ color: '#f2f6fa', metalness: 1, roughness: 0.12, envMapIntensity: 1.6 })
+  const mat = new THREE.MeshStandardMaterial({ color: '#f2f6fa', metalness: 1, roughness: 0.12, envMapIntensity: 0.9 })
   const thick = 2.2
   for (const [x1, y1, x2, y2] of LOGO_SEGS) {
     const a = new THREE.Vector3(x1 - 50, -(y1 - 53), 0)
@@ -45,7 +45,7 @@ function makeLogo(scale = 1) {
   }
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(LOGO_RING.r, 0.9, 8, 96),
-    new THREE.MeshBasicMaterial({ color: CYAN }),
+    new THREE.MeshBasicMaterial({ color: CYAN.clone().multiplyScalar(0.55) }),
   )
   g.add(ring)
   g.userData.ring = ring
@@ -84,7 +84,7 @@ function makeDust(count) {
     fragmentShader: /* glsl */ `
       varying float vA;
       void main(){ float d = length(gl_PointCoord-.5); if(d>.5) discard;
-        gl_FragColor = vec4(mix(vec3(.17,.89,.94), vec3(1.,.54,.12), step(.97,vA)), (1.-d*2.)*vA*.8); }`,
+        gl_FragColor = vec4(mix(vec3(.17,.89,.94), vec3(1.,.54,.12), step(.97,vA)), (1.-d*2.)*vA*.45); }`,
   })
   return new THREE.Points(geo, mat)
 }
@@ -116,7 +116,7 @@ function makeFirewall() {
         float hole = smoothstep(uBreach*70. - 4., uBreach*70. + 2., d);
         float rim = (1. - smoothstep(0., 6., abs(d - uBreach*70.))) * step(.01, uBreach);
         vec3 col = mix(vec3(.17,.89,.94), vec3(1.,.54,.12), clamp(flick + rim, 0., 1.));
-        float alpha = (edge*(.18 + .7*wave) + flick*.35) * fade * hole + rim*.9;
+        float alpha = (edge*(.07 + .32*wave) + flick*.12) * fade * hole + rim*.45;
         gl_FragColor = vec4(col, alpha * uVis);
       }`,
   })
@@ -220,7 +220,7 @@ function makeAICore() {
   g.add(
     new THREE.LineSegments(
       lg,
-      new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending }),
+      new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending }),
     ),
   )
   const ng = new THREE.BufferGeometry().setFromPoints(pts)
@@ -238,14 +238,14 @@ function makeAICore() {
   g.add(
     new THREE.Points(
       sg,
-      new THREE.PointsMaterial({ color: ORANGE, size: 0.32, transparent: true, blending: THREE.AdditiveBlending }),
+      new THREE.PointsMaterial({ color: ORANGE, size: 0.22, transparent: true, blending: THREE.AdditiveBlending }),
     ),
   )
   const core = new THREE.Mesh(
     new THREE.IcosahedronGeometry(2.4, 1),
-    new THREE.MeshBasicMaterial({ color: ORANGE, wireframe: true, transparent: true, opacity: 0.7 }),
+    new THREE.MeshBasicMaterial({ color: ORANGE, wireframe: true, transparent: true, opacity: 0.4 }),
   )
-  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.9, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd7ad' }))
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.9, 24, 16), new THREE.MeshBasicMaterial({ color: '#8a4a1c' }))
   g.add(core, heart)
 
   g.userData.tick = (dt, time) => {
@@ -433,7 +433,7 @@ function makeUplink() {
   }
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.15, 0.6, 60, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending }),
   )
   beam.position.y = 30
   g.add(beam)
@@ -442,7 +442,7 @@ function makeUplink() {
     rings.forEach((r) => {
       const k = (time * 0.25 + r.userData.o) % 1
       r.scale.setScalar(0.6 + k * 2.2)
-      r.material.opacity = (1 - k) * 0.8
+      r.material.opacity = (1 - k) * 0.35
     })
   }
   return g
@@ -500,7 +500,7 @@ export default function World({ projects, demos, onNavigate }) {
     scene.background = new THREE.Color('#04060b')
     scene.fog = new THREE.FogExp2('#04060b', 0.022)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMappingExposure = 0.8
     const pmrem = new THREE.PMREMGenerator(renderer)
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     scene.add(new THREE.HemisphereLight('#2be4f0', '#05070c', 0.35))
@@ -588,9 +588,9 @@ export default function World({ projects, demos, onNavigate }) {
     composer.addPass(new RenderPass(scene, camera))
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2),
-      small ? 0.8 : 1.05,
-      0.55,
-      0.12,
+      small ? 0.45 : 0.55,
+      0.4,
+      0.32,
     )
     composer.addPass(bloom)
     const fin = new ShaderPass(FinalShader)
